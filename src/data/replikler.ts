@@ -68,4 +68,18 @@ export const hataSozleri = [
 ];
 export const duzelttiSozleri = ['Oldu!', 'İşte bu.', 'Yeşil!'];
 
+/** Projeksiyonda oyun molası */
+export const molaSozleri = ['Beş dakika mola.', 'Bir el oynayıp dönüyorum.', 'Kafamı dağıtayım, sonra bu hatayı çözerim.'];
+
+/** Şakalaşma: patron sorar, Şeyma bilmese de "tabii ki" der, birlikte gülerler */
+export const sakalar = [
+  { soru: 'Şeyma, Kubernetes biliyorsun değil mi?', cevap: 'Biliyorum tabii ki! …Akşama kadar.', tepki: 'Hahaha, akşam sınav yapıyorum.' },
+  { soru: 'Regex’i ezbere yazabiliyor musun?', cevap: 'Tabii ki! Bir sekmede açık durması yeter.', tepki: 'Hahaha, benimki de açık.' },
+  { soru: 'Rust biliyor musun?', cevap: 'Biliyorum tabii ki. Bu gece öğreneceğim kadar.', tepki: 'Hahaha, sabah sunumu sen yaparsın.' },
+  { soru: 'Kuantum bilgisayarda çalışır mı bu kod?', cevap: 'Tabii ki! Hem çalışıyor hem çalışmıyor.', tepki: 'Hahaha, tam bizim sunucu.' },
+  { soru: 'COBOL bilen var mı burada?', cevap: 'Ben biliyorum tabii ki! …Adını biliyorum.', tepki: 'Hahaha, o da bir başlangıç.' },
+  { soru: 'Bu hatayı yapay zekâ mı yaptı, sen mi?', cevap: 'Yapay zekâ tabii ki. Ben sadece onayladım.', tepki: 'Hahaha, ikinizi de toplantıya alıyorum.' },
+  { soru: 'Vim’den çıkmayı biliyor musun?', cevap: 'Biliyorum tabii ki! …Bilgisayarı kapatıyorum.', tepki: 'Hahaha, ben de öyle yapıyorum.' },
+];
+
 export const rastgele = <T>(l: T[]) => l[Math.floor(Math.random() * l.length)];

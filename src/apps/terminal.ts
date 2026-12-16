@@ -7,6 +7,7 @@ import { hizli } from './hizli';
 import { era } from '../eras/donem';
 import { setHour, sahne } from '../scene/sahne';
 import { kuleyiAc } from '../games/yukle';
+import { molaIste, kahveIste, patronCagir } from '../scene/senaryo';
 
 export const terminalApp: Uygulama = {
   n: 'Terminal',
@@ -15,7 +16,7 @@ export const terminalApp: Uygulama = {
 };
 
 const gecmis: string[] = []; let gi = 0;
-const gizli = ['sudo', 'tantuni', 'whoami', 'ls'];
+const gizli = ['sudo', 'tantuni', 'whoami', 'ls', 'mola', 'kahve', 'patron', 'saka'];
 const kisa = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
 const komut: Record<string, (a: string) => string> = {
@@ -29,6 +30,10 @@ const komut: Record<string, (a: string) => string> = {
   yil: a => ['1995', '2007', '2026'].includes(a) ? (era(a), a + ' yılındasın.') : '1995, 2007 ya da 2026 yaz.',
   saat: a => { const n = +a; if (a === '' || !(n >= 0 && n < 24)) return '0 ile 23 arasında bir saat yaz.'; sahne.manual = true; $<HTMLInputElement>('#hour').value = String(n); setHour(n); return 'Saat ' + $('#clock').textContent + ' oldu. Pencereden dışarı bak.'; },
   sudo: () => 'Burada yönetici benim. Ama istersen iletisim yaz, konuşalım.', tantuni: () => 'Mersin’e gelince haber ver.',
+  mola: () => molaIste() ? 'Şeyma perdeyi indiriyor. Beş dakika.' : 'Bu ekranda perde yok. Telefonda mola verilmez.',
+  kahve: () => { kahveIste(); return 'Şeyma kahveye gidiyor.'; },
+  patron: () => patronCagir() ? 'Tolgahan Bey geliyor, toparlanın.' : 'Tolgahan Bey zaten burada.',
+  saka: () => patronCagir(true) ? 'Tolgahan Bey bir soru sormaya geliyor.' : 'Tolgahan Bey zaten burada.',
   whoami: () => 'Meraklı bir ziyaretçi.', ls: () => komut.projeler(''),
 };
 

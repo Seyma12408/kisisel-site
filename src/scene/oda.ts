@@ -14,6 +14,8 @@ export interface Yer {
   zemin: number; masaUst: number;
   pen: Dik; kapi: Dik; tahta: Dik | null; dolap: Dik | null; mon: Dik; mon2: Dik | null;
   saat: [number, number] | null; bitki: [number, number] | null;
+  /** Projeksiyon perdesi ve dolabın üstündeki projektör */
+  perde: Dik | null; projektor: [number, number] | null;
   sx: number; masaX0: number; masaX1: number;
   kupa: [number, number]; lamba: [number, number] | null;
   kapiOrta: number; patronDur: number;
@@ -31,6 +33,7 @@ export function yerlesim(W: number, H: number, e: Engel): Yer {
   const genisMasa = masaX1 - sx >= 510 * u;
   const mon2 = genisMasa ? { x: mon.x + mon.w + 16 * u, y: masaUst - 104 * u, w: 92 * u, h: 64 * u } : null;
   let pen: Dik, kapi: Dik, tahta: Dik | null = null, dolap: Dik | null = null, saat: [number, number] | null = null, patronDur: number;
+  let perde: Dik | null = null, projektor: [number, number] | null = null;
   if (mobil) {
     const w = W * .42;
     pen = { x: W * .55, y: 10, w, h: Math.min(w * .8, 160) };
@@ -52,18 +55,23 @@ export function yerlesim(W: number, H: number, e: Engel): Yer {
     if (kapi.x + kapi.w > sx - 150 * u) kapi.x = Math.max(tahta.x + tahta.w + 10 * u, sx - 150 * u - kapi.w);
     saat = [kapi.x + kapi.w / 2, kapi.y - 54 * u];
     patronDur = Math.max(kapi.x + kapi.w + 30 * u, sx - 150 * u);
+    /* perde: tahta ile Şeyma arasında, kapının üstünde */
+    const p0 = tahta.x + tahta.w + 26 * u, p1 = sx - 64 * u, alt = kapi.y + 24 * u;
+    let pw = Math.min(300 * u, p1 - p0), ph = pw * .58, py = alt - ph;
+    if (py < e.alt + 12) { py = e.alt + 12; ph = alt - py; pw = Math.min(pw, ph / .58); }
+    if (pw >= 120 * u && ph >= 60 * u) { perde = { x: (p0 + p1) / 2 - pw / 2, y: py, w: pw, h: ph }; projektor = [dolap.x + 98 * u, dolap.y]; }
   }
   const kupa: [number, number] = [(mon2 ? mon2.x + mon2.w : mon.x + mon.w) + 24 * u, masaUst];
   const bitki: [number, number] | null = !mobil && W - masaX1 > 70 * u ? [masaX1 + 40 * u, zemin] : null;
   return {
-    W, H, u, mobil, zemin, masaUst, pen, kapi, tahta, dolap, mon, mon2, saat, bitki, sx,
+    W, H, u, mobil, zemin, masaUst, pen, kapi, tahta, dolap, mon, mon2, saat, bitki, perde, projektor, sx,
     masaX0: sx + 28 * u, masaX1, kupa, lamba: genisMasa ? [masaX1 - 18 * u, masaUst] : null,
     kapiOrta: kapi.x + kapi.w / 2, patronDur,
   };
 }
 
 export interface OdaSonuc {
-  gemi: [number, number]; dron: [number, number]; olcek: number; cam: Dik;
+  gemi: [number, number]; dron: [number, number]; olcek: number; cam: Dik; perde: Dik | null;
   seymaBas: [number, number] | null; patronBas: [number, number] | null;
   seymaKutu: Dik | null; patronKutu: Dik | null;
 }
@@ -124,7 +132,7 @@ export function odaCiz(c: CanvasRenderingContext2D, Y: Yer, d: Durum, ms: number
     c.fillStyle = mt('c8ced6', '5a6084'); c.fillRect(yx + 8 * u, yy - 24 * u, 54 * u, 5 * u);
     c.fillStyle = '#fff'; c.fillRect(yx + 14 * u, yy - 40 * u, 42 * u, 8 * u);
     c.fillStyle = d.build === 'hata' ? '#e2473f' : '#3ccf7a'; c.fillRect(yx + 58 * u, yy - 10 * u, 4 * u, 4 * u);
-    const px = p.x + p.w - 22 * u, py = p.y - 3 * u;
+    const px = p.x + 46 * u, py = p.y - 37 * u;
     c.fillStyle = mt('3b4456', '1f2433'); c.beginPath(); c.arc(px, py, 3 * u, 0, 7); c.fill();
     c.beginPath(); c.ellipse(px - 15 * u, py, 15 * u, 2.6 * u, 0, 0, 7); c.fill();
     c.beginPath(); c.moveTo(px, py - 2 * u); c.lineTo(px + 9 * u, py - 3 * u); c.lineTo(px + 7 * u, py + 1 * u); c.lineTo(px, py + 2 * u); c.fill();
@@ -161,11 +169,14 @@ export function odaCiz(c: CanvasRenderingContext2D, Y: Yer, d: Durum, ms: number
       if (!piksel) { c.fillStyle = '#2b3446'; c.font = `700 ${7 * u}px ${font}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('YAZILIM', kapi.x + lw * .38, kapi.y + kapi.h * .2 + 9 * u); }
     } }
 
+  /* projeksiyon: perde, ışık hüzmesi, projektör, konsol */
+  if (Y.perde && Y.projektor) perdeCiz(c, Y.perde, Y.projektor, Y.dolap!, u, d, t, mt, font);
+
   /* yürüyenler: kapı ile masa arasında */
   let patronBas: [number, number] | null = null, patronKutu: Dik | null = null, seymaBas: [number, number] | null = null, seymaKutu: Dik | null = null;
   if (d.patron) {
     const px = Y.kapiOrta + (Y.patronDur - Y.kapiOrta) * d.patron.p, yuruyor = d.patron.p > 0 && d.patron.p < 1 && d.patron.hareket;
-    patronBas = ayakta(c, px, zemin, u, d.patron.yon, yuruyor ? t * 7 : 0, PATRON, 'tablet');
+    patronBas = ayakta(c, px, zemin, u, d.patron.yon, yuruyor ? t * 7 : 0, PATRON, 'tablet', d.patron.gul);
     patronKutu = { x: px - 26 * u, y: patronBas[1], w: 52 * u, h: zemin - patronBas[1] };
   }
   if (!d.seyma.oturuyor && d.seyma.gorunur) {
@@ -249,7 +260,7 @@ export function odaCiz(c: CanvasRenderingContext2D, Y: Yer, d: Durum, ms: number
   c.restore();
 
   return {
-    gemi: [cam.x + k.gemi[0] * ol, cam.y + k.gemi[1] * ol], dron: [cam.x + k.dron[0] * ol, cam.y + k.dron[1] * ol], olcek: ol, cam,
+    gemi: [cam.x + k.gemi[0] * ol, cam.y + k.gemi[1] * ol], dron: [cam.x + k.dron[0] * ol, cam.y + k.dron[1] * ol], olcek: ol, cam, perde: Y.perde && d.oyun > .5 ? Y.perde : null,
     seymaBas, patronBas, seymaKutu, patronKutu,
   };
 }
@@ -340,4 +351,44 @@ function ikinciEkran(c: CanvasRenderingContext2D, m: Dik, u: number, d: Durum, e
   }
   c.stroke();
   c.fillStyle = crt ? '#3cff7a' : '#9fe3a5'; c.fillRect(ex + 4 * u, ey + 4 * u, 18 * u, 3 * u);
+}
+
+/** Projeksiyon perdesi. Mola sırasında iner, üstünde basit bir koşu oyunu görünür. */
+function perdeCiz(c: CanvasRenderingContext2D, p: Dik, pr: [number, number], dolap: Dik, u: number, d: Durum, t: number, mt: (a: string, b: string) => string, font: string) {
+  /* rulo kutusu her zaman görünür */
+  c.fillStyle = mt('e6e9ee', '6f7699'); c.beginPath(); c.roundRect(p.x - 8 * u, p.y - 8 * u, p.w + 16 * u, 9 * u, 4 * u); c.fill();
+  const [qx, qy] = pr;
+  /* konsol: dolabın yanında, markasız dik kutu */
+  const kx = dolap.x + dolap.w + 8 * u;
+  c.fillStyle = '#14181f'; c.beginPath(); c.roundRect(kx, dolap.y + dolap.h - 54 * u, 16 * u, 54 * u, 3 * u); c.fill();
+  c.fillStyle = d.oyun > .5 ? '#3ba0ff' : '#2b3446'; c.fillRect(kx + 7 * u, dolap.y + dolap.h - 48 * u, 2 * u, 40 * u);
+  /* projektör */
+  c.fillStyle = mt('e9ecf0', '6d7397'); c.beginPath(); c.roundRect(qx - 12 * u, qy - 16 * u, 30 * u, 16 * u, 3 * u); c.fill();
+  c.fillStyle = '#1d2433'; c.beginPath(); c.arc(qx + 12 * u, qy - 8 * u, 4.5 * u, 0, 7); c.fill();
+  if (d.oyun <= 0) return;
+  const h = p.h * d.oyun;
+  c.fillStyle = mt('f7f7f4', 'c9cde0'); c.fillRect(p.x, p.y, p.w, h);
+  c.fillStyle = mt('2b3446', '3a4058'); c.fillRect(p.x - 2 * u, p.y + h - 3 * u, p.w + 4 * u, 4 * u);
+  if (d.poz !== 'oyna' || d.oyun < .98) return;
+  /* ışık hüzmesi */
+  c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(200,225,255,.07)';
+  c.beginPath(); c.moveTo(qx + 12 * u, qy - 8 * u); c.lineTo(p.x, p.y); c.lineTo(p.x + p.w, p.y); c.lineTo(p.x + p.w, p.y + p.h); c.lineTo(p.x, p.y + p.h); c.closePath(); c.fill(); c.restore();
+  /* oyun görüntüsü */
+  const m = 6 * u, x = p.x + m, y = p.y + m, w = p.w - 2 * m, hh = p.h - 2 * m;
+  c.save(); c.beginPath(); c.rect(x, y, w, hh); c.clip();
+  const g = c.createLinearGradient(0, y, 0, y + hh); g.addColorStop(0, '#1b3b6f'); g.addColorStop(1, '#2f7fc1'); c.fillStyle = g; c.fillRect(x, y, w, hh);
+  const yer = y + hh * .78, kay = t * 70 * u;
+  c.fillStyle = '#3aa17e'; c.fillRect(x, yer, w, hh - (yer - y));
+  c.fillStyle = '#2b7d60'; for (let i = -1; i < w / (24 * u) + 1; i++) c.fillRect(x + i * 24 * u - (kay % (24 * u)), yer, 12 * u, 4 * u);
+  /* uzaktaki tepeler */
+  c.fillStyle = '#27508a'; for (let i = -1; i < 4; i++) { const bx = x + i * w / 3 - (kay * .3) % (w / 3); c.beginPath(); c.moveTo(bx, yer); c.lineTo(bx + w / 6, yer - hh * .3); c.lineTo(bx + w / 3, yer); c.fill(); }
+  /* engeller ve koşan kahraman */
+  const ara = 110 * u;
+  for (let i = 0; i < 4; i++) { const ox = x + w - ((kay + i * ara) % (w + 40 * u)); c.fillStyle = '#ffd84d'; c.fillRect(ox, yer - 12 * u, 10 * u, 12 * u); }
+  const kahX = x + w * .22, faz = ((kay + w * .22) % ara) / ara, zip = Math.max(0, Math.sin(faz * Math.PI * 2 - .6)) * 26 * u;
+  c.fillStyle = '#e2473f'; c.beginPath(); c.roundRect(kahX, yer - 16 * u - zip, 14 * u, 16 * u, 3 * u); c.fill();
+  c.fillStyle = '#fff'; c.fillRect(kahX + 8 * u, yer - 13 * u - zip, 3 * u, 3 * u);
+  c.fillStyle = '#fff'; c.font = `700 ${9 * u}px ${font}`; c.textAlign = 'right'; c.textBaseline = 'top';
+  c.fillText('SKOR ' + Math.floor(t * 37 % 100000), x + w - 6 * u, y + 5 * u);
+  c.restore();
 }

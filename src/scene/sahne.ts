@@ -1,6 +1,6 @@
 import { $, root, still } from '../core/dom';
 import { yerlesim, odaCiz, type Yer, type OdaSonuc } from './oda';
-import { durum, ilerlet, seymayaTikla, patronaTikla, kahveIste } from './senaryo';
+import { durum, ayar, ilerlet, seymayaTikla, patronaTikla, kahveIste } from './senaryo';
 import { PATRON_ADI } from '../data/replikler';
 
 /** Arka plan: Şeyma'nın odası. Pencereden Mersin sahili görünür, saat değiştikçe gün döner. */
@@ -27,6 +27,7 @@ export function size() {
   aralik.selectNodeContents($('header p'));
   const sag = Math.max(yazi.right, aralik.getBoundingClientRect().right);
   Y = yerlesim(W, H, { sag: sag || W * .5, alt: $('#hb').getBoundingClientRect().bottom || p.bottom || H * .3 });
+  ayar.mola = !!Y.perde;
 }
 
 export function draw(ms: number) {
@@ -69,6 +70,7 @@ function hedef(e: MouseEvent): Hedef {
   if (!son) return null;
   const x = e.clientX, y = e.clientY, o = son.olcek;
   if (icinde(x, y, son.patronKutu)) return 'patron';
+  if (icinde(x, y, son.perde)) return 'gemi';
   if (icinde(x, y, son.cam)) {
     if (Math.hypot(x - son.dron[0], y - son.dron[1]) < 60 * o) return 'dron';
     if (Math.abs(x - son.gemi[0]) < 100 * o && y > son.gemi[1] - 50 * o && y < son.gemi[1] + 14 * o) return 'gemi';

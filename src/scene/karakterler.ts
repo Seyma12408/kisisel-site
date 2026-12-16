@@ -10,12 +10,14 @@ export interface Kisi {
   /** Ceket mi (yaka çizilir) */
   ceket?: boolean;
   boy: number;
+  /** Gövde genişliği: 1 ince, büyüdükçe iri yapılı */
+  en: number;
 }
 
-export const SEYMA: Kisi = { ten: '#ebbd9b', sac: '#2e1d15', ust: '#d98f2b', ic: '#f4efe6', alt: '#34507e', ayakkabi: '#f0ebe3', uzunSac: true, boy: 1 };
-export const PATRON: Kisi = { ten: '#d9a582', sac: '#3a3532', ust: '#33415a', ic: '#e9eff6', alt: '#2c374d', ayakkabi: '#1a1512', uzunSac: false, kravat: '#8a2c3a', gozluk: true, ceket: true, boy: 1.08 };
+export const SEYMA: Kisi = { ten: '#ebbd9b', sac: '#2e1d15', ust: '#d98f2b', ic: '#f4efe6', alt: '#34507e', ayakkabi: '#f0ebe3', uzunSac: true, boy: 1, en: 1 };
+export const PATRON: Kisi = { ten: '#d9a582', sac: '#3a3532', ust: '#33415a', ic: '#e9eff6', alt: '#2c374d', ayakkabi: '#1a1512', uzunSac: false, kravat: '#8a2c3a', gozluk: true, ceket: true, boy: 1.08, en: 1.12 };
 
-export type OturmaPozu = 'yaz' | 'dusun' | 'sevin' | 'don';
+export type OturmaPozu = 'yaz' | 'dusun' | 'sevin' | 'don' | 'oyna' | 'gul';
 
 type N = [number, number];
 const daire = (c: CanvasRenderingContext2D, renk: string, x: number, y: number, r: number) => { c.fillStyle = renk; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
@@ -50,7 +52,7 @@ function ayakkabi(c: CanvasRenderingContext2D, k: Kisi, p: N) {
 
 /** Baş: (x,y) baş merkezi. yuz: 1 sağa bakar, -1 sola. */
 function bas(c: CanvasRenderingContext2D, k: Kisi, x: number, y: number, yuz: number, gulumse: boolean, t: number) {
-  c.save(); c.translate(x, y); c.scale(yuz, 1);
+  c.save(); c.translate(x, y); c.scale(yuz * (1 + (k.en - 1) * .25), 1);
   /* arka saç (uzun saç omza iner) */
   if (k.uzunSac) {
     c.fillStyle = k.sac; c.beginPath();
@@ -58,8 +60,8 @@ function bas(c: CanvasRenderingContext2D, k: Kisi, x: number, y: number, yuz: nu
     c.quadraticCurveTo(-6, 37, -1, 30); c.lineTo(-1, 8); c.closePath(); c.fill();
   }
   /* boyun */
-  c.fillStyle = k.ten; c.fillRect(-5, 8, 10, 14);
-  c.fillStyle = 'rgba(0,0,0,.14)'; c.fillRect(-5, 8, 10, 5);
+  const bw = 10 * (1 + (k.en - 1) * .9); c.fillStyle = k.ten; c.fillRect(-bw / 2, 8, bw, 14);
+  c.fillStyle = 'rgba(0,0,0,.14)'; c.fillRect(-bw / 2, 8, bw, 5);
   /* yüz: kafa ve çene */
   c.fillStyle = k.ten; c.beginPath();
   c.moveTo(-11, -4); c.quadraticCurveTo(-12, -16, 0, -16); c.quadraticCurveTo(12, -16, 12.5, -4);
@@ -103,8 +105,9 @@ function bas(c: CanvasRenderingContext2D, k: Kisi, x: number, y: number, yuz: nu
 
 /** Gövde: omuzdan bele. Ceketliyse yaka, kravat; değilse içlik ve hırka. */
 function govde(c: CanvasRenderingContext2D, k: Kisi, x: number, y: number, egim: number) {
-  c.save(); c.translate(x, y); c.rotate(egim);
-  const yol = () => { c.beginPath(); c.moveTo(-12, -62); c.quadraticCurveTo(-2, -68, 13, -62); c.quadraticCurveTo(18, -40, 13, -6); c.lineTo(12, 0); c.lineTo(-11, 0); c.quadraticCurveTo(-15, -36, -12, -62); };
+  c.save(); c.translate(x, y); c.rotate(egim); c.scale(k.en, 1);
+  const gobek = 18 + (k.en - 1) * 16;
+  const yol = () => { c.beginPath(); c.moveTo(-12, -62); c.quadraticCurveTo(-2, -70, 13, -62); c.quadraticCurveTo(gobek, -34, 13, -6); c.lineTo(12, 0); c.lineTo(-11, 0); c.quadraticCurveTo(-15, -36, -12, -62); };
   /* içlik ön şerit */
   c.fillStyle = k.ic; yol(); c.fill();
   c.save(); yol(); c.clip();
@@ -138,44 +141,57 @@ export function bosSandalye(c: CanvasRenderingContext2D, x: number, z: number, u
   c.save(); c.translate(x, z); c.scale(u, u); sandalye(c); c.restore();
 }
 
-/** Masada oturan kişi. x: sandalye ortası, z: zemin y'si. Döndürdüğü nokta baş üstü (ekran koordinatı). */
+/** Masada oturan kişi. x: sandalye ortası, z: zemin y'si. Döndürdüğü nokta baş üstü (ekran koordinatı).
+ *  'oyna' pozunda sandalye sola döner, iki eliyle kumanda tutar. */
 export function oturan(c: CanvasRenderingContext2D, x: number, z: number, u: number, poz: OturmaPozu, t: number, k = SEYMA): [number, number] {
-  c.save(); c.translate(x, z); c.scale(u, u);
+  const oyna = poz === 'oyna';
+  c.save(); c.translate(x, z); c.scale(oyna ? -u : u, u);
   sandalye(c);
-  const nefes = Math.sin(t * 1.6) * 1;
-  /* arka kol (yazarken) */
-  if (poz === 'yaz') {
-    const om: N = [4, -140], h: N = [52 + Math.sin(t * 6 + 2) * 3, -119 + Math.sin(t * 17) * 2], d = eklem(om, h, 32, 34, 1);
-    uzuv(c, shade(k.ust), om, d, 11, 9); uzuv(c, shade(k.ust), d, h, 9, 7); el(c, k, h, 4.5);
-  }
+  const nefes = Math.sin(t * 1.6) * 1, zip = oyna ? Math.abs(Math.sin(t * 5)) * 1.5 : 0;
+  /* üst kol 34, ön kol 38: dirsek gövdeye yakın ve aşağıda kalır */
+  const kol = (om: N, h: N, renk: string, kalin: number) => {
+    const d = eklem(om, h, 34, 38, 1);
+    uzuv(c, renk, om, d, kalin, kalin - 2); uzuv(c, renk, d, h, kalin - 2, kalin - 4);
+    const m: N = [h[0] - (h[0] - d[0]) * .16, h[1] - (h[1] - d[1]) * .16];
+    c.fillStyle = k.ic; c.beginPath(); c.arc(m[0], m[1], (kalin - 4) / 2 + .6, 0, 7); c.fill();
+    el(c, k, h, 4.8);
+  };
+  /* arka kol */
+  if (poz === 'yaz') kol([5, -140], [46 + Math.sin(t * 6 + 2) * 3, -118 + Math.sin(t * 17) * 1.5], shade(k.ust), 11);
+  if (oyna) kol([5, -140 - zip], [30, -126 - zip], shade(k.ust), 11);
   /* bacaklar: kalça → diz → ayak */
   uzuv(c, k.alt, [-8, -82], [36, -80], 22, 16);
   uzuv(c, k.alt, [36, -80], [42, -14], 15, 12);
   ayakkabi(c, k, [42, -6]);
   /* gövde */
-  govde(c, k, -2, -80 + nefes * .3, poz === 'dusun' ? .02 : .1);
+  govde(c, k, -2, -80 + nefes * .3 - zip, poz === 'dusun' ? .02 : oyna ? .14 : .1);
   /* baş */
-  const yuz = poz === 'don' ? -1 : 1;
-  bas(c, k, 4, -166 + nefes, yuz, poz === 'sevin', t);
+  const kah = poz === 'gul' ? Math.abs(Math.sin(t * 12)) * -1.8 : 0;
+  bas(c, k, 4, -166 + nefes - zip + kah, poz === 'don' || poz === 'gul' ? -1 : 1, poz === 'sevin' || poz === 'gul' || oyna, t);
   /* ön kol */
-  const omuz: N = [0, -136 + nefes];
-  let elp: N;
-  if (poz === 'dusun') elp = [12, -152];
-  else if (poz === 'sevin') elp = [16, -198 + Math.sin(t * 9) * 3];
-  else if (poz === 'don') elp = [36, -112];
-  else elp = [56 + Math.sin(t * 7) * 3, -121 + Math.sin(t * 18) * 2.5];
-  const dirsek = eklem(omuz, elp, 34, 34, 1);
-  uzuv(c, k.ust, omuz, dirsek, 12, 10); uzuv(c, k.ust, dirsek, elp, 10, 8);
-  c.fillStyle = k.ic; c.beginPath(); c.arc(elp[0] - (elp[0] - dirsek[0]) * .12, elp[1] - (elp[1] - dirsek[1]) * .12, 4.6, 0, 7); c.fill();
-  el(c, k, elp, 5);
+  const omuz: N = [0, -136 + nefes - zip];
+  if (poz === 'dusun') kol(omuz, [14, -150], k.ust, 12);
+  else if (poz === 'sevin') { const d: N = [20, -164]; uzuv(c, k.ust, omuz, d, 12, 10); uzuv(c, k.ust, d, [22, -196 + Math.sin(t * 9) * 3], 10, 8); el(c, k, [22, -198 + Math.sin(t * 9) * 3], 5.4); }
+  else if (poz === 'don') kol(omuz, [30, -92], k.ust, 12);
+  else if (poz === 'gul') kol(omuz, [16, -112 + kah], k.ust, 12);
+  else if (oyna) {
+    kol(omuz, [26, -124 - zip], k.ust, 12);
+    /* kumanda: markasız, iki tutamaklı */
+    c.save(); c.translate(30, -126 - zip); c.rotate(-.15);
+    c.fillStyle = '#1d2433'; c.beginPath(); c.roundRect(-11, -5, 22, 10, 4); c.fill();
+    c.beginPath(); c.ellipse(-9, 3, 5, 6, .3, 0, 7); c.ellipse(9, 3, 5, 6, -.3, 0, 7); c.fill();
+    c.fillStyle = Math.sin(t * 4) > 0 ? '#5ff08a' : '#3ba0ff'; c.fillRect(-2, -4, 4, 2);
+    c.restore();
+  }
+  else kol(omuz, [50 + Math.sin(t * 7) * 3, -119 + Math.sin(t * 18) * 1.8], k.ust, 12);
   c.restore();
-  return [x + 4 * u, z - 186 * u];
+  return [x + (oyna ? -4 : 4) * u, z - 186 * u];
 }
 
 /** Ayakta duran ya da yürüyen kişi. yon: 1 sağa, -1 sola. adim: yürüme evresi (radyan), duruyorsa 0.
  *  tasi: 'kupa' ya da 'tablet'. Döndürdüğü nokta baş üstü. */
-export function ayakta(c: CanvasRenderingContext2D, x: number, z: number, u: number, yon: number, adim: number, k: Kisi, tasi?: 'kupa' | 'tablet' | 'bos-kupa'): [number, number] {
-  const s = u * k.boy;
+export function ayakta(c: CanvasRenderingContext2D, x: number, z: number, u: number, yon: number, adim: number, k: Kisi, tasi?: 'kupa' | 'tablet' | 'bos-kupa', gul = false): [number, number] {
+  const s = u * k.boy, e = k.en;
   c.save(); c.translate(x, z); c.scale(s * yon, s);
   const a = Math.sin(adim) * .38, zipla = Math.abs(Math.sin(adim)) * 2.2;
   const kalca: N = [0, -94 + zipla * .5];
@@ -184,20 +200,21 @@ export function ayakta(c: CanvasRenderingContext2D, x: number, z: number, u: num
     const bukul = aci < 0 ? -aci * 1.1 : .04;
     const bilek: N = [diz[0] + Math.sin(aci - bukul) * 44, diz[1] + Math.cos(aci - bukul) * 44];
     const renk = koyu ? shade(k.alt) : k.alt;
-    uzuv(c, renk, kalca, diz, 17, 14); uzuv(c, renk, diz, bilek, 14, 11);
+    uzuv(c, renk, kalca, diz, 17 * e, 14 * e); uzuv(c, renk, diz, bilek, 14 * e, 11 * e);
     ayakkabi(c, k, [bilek[0], Math.min(-3, bilek[1] + 3)]);
   };
   /* arka kol ve bacak */
   const omuz: N = [1, -158 + zipla];
-  if (!tasi) { const h: N = [Math.sin(a) * 30 + 2, -92 + zipla - Math.abs(a) * 6]; const d = eklem(omuz, h, 34, 32, 1); uzuv(c, shade(k.ust), omuz, d, 11, 9); uzuv(c, shade(k.ust), d, h, 9, 8); el(c, k, h, 4.5); }
+  if (!tasi) { const h: N = [Math.sin(a) * 30 + 2, -92 + zipla - Math.abs(a) * 6]; const d = eklem(omuz, h, 34, 32, 1); uzuv(c, shade(k.ust), omuz, d, 11 * e, 9 * e); uzuv(c, shade(k.ust), d, h, 9 * e, 8 * e); el(c, k, h, 4.5 * e); }
   bacak(-a, true);
   bacak(a, false);
   c.translate(0, -zipla);
   govde(c, k, 0, -92, 0);
-  bas(c, k, 2, -186, 1, false, adim);
+  const tt = performance.now() / 1000;
+  bas(c, k, 2, -186 + (gul ? Math.abs(Math.sin(tt * 12)) * -1.6 : 0), 1, gul, tt);
   if (tasi) {
     const h: N = [30, -128], d: N = [6, -122];
-    uzuv(c, k.ust, [1, -156], d, 12, 10); uzuv(c, k.ust, d, h, 10, 8);
+    uzuv(c, k.ust, [1, -156], d, 12 * e, 10 * e); uzuv(c, k.ust, d, h, 10 * e, 8 * e);
     if (tasi === 'tablet') { c.fillStyle = '#1d2433'; c.beginPath(); c.roundRect(27, -150, 7, 38, 2); c.fill(); c.fillStyle = '#8fd3ff'; c.fillRect(28.5, -146, 3, 30); }
     else {
       c.fillStyle = '#fff'; c.beginPath(); c.roundRect(28, -144, 15, 18, 2); c.fill();
@@ -205,10 +222,10 @@ export function ayakta(c: CanvasRenderingContext2D, x: number, z: number, u: num
       c.fillStyle = '#c9603a'; c.fillRect(28, -139, 15, 5);
       if (tasi === 'kupa') { c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(34, -148); c.quadraticCurveTo(38, -154, 34, -160); c.stroke(); }
     }
-    el(c, k, h, 5);
+    el(c, k, h, 5 * e);
   } else {
     const h: N = [Math.sin(-a) * 30 + 4, -92 - Math.abs(a) * 6], d = eklem([1, -156], h, 34, 32, 1);
-    uzuv(c, k.ust, [1, -156], d, 12, 10); uzuv(c, k.ust, d, h, 10, 8); el(c, k, h, 5);
+    uzuv(c, k.ust, [1, -156], d, 12 * e, 10 * e); uzuv(c, k.ust, d, h, 10 * e, 8 * e); el(c, k, h, 5 * e);
   }
   c.restore();
   return [x, z - 206 * s];

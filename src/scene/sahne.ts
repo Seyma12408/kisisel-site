@@ -21,7 +21,12 @@ export function size() {
   S = e === '1995' ? 1 / 4 : Math.min(devicePixelRatio || 1, 1.5);
   W = innerWidth; H = innerHeight;
   cv.width = Math.ceil(W * S); cv.height = Math.ceil(H * S);
-  Y = yerlesim(W, H);
+  /* başlık yazısının sağ ucu ve düğmenin altı: pencere bunlarla çakışmasın */
+  const aralik = document.createRange(); aralik.selectNodeContents($('header h1'));
+  const yazi = aralik.getBoundingClientRect(), p = $('header p').getBoundingClientRect();
+  aralik.selectNodeContents($('header p'));
+  const sag = Math.max(yazi.right, aralik.getBoundingClientRect().right);
+  Y = yerlesim(W, H, { sag: sag || W * .5, alt: $('#hb').getBoundingClientRect().bottom || p.bottom || H * .3 });
 }
 
 export function draw(ms: number) {
@@ -64,7 +69,7 @@ function hedef(e: MouseEvent): Hedef {
   if (!son) return null;
   const x = e.clientX, y = e.clientY, o = son.olcek;
   if (icinde(x, y, son.patronKutu)) return 'patron';
-  if (icinde(x, y, Y.pen)) {
+  if (icinde(x, y, son.cam)) {
     if (Math.hypot(x - son.dron[0], y - son.dron[1]) < 60 * o) return 'dron';
     if (Math.abs(x - son.gemi[0]) < 100 * o && y > son.gemi[1] - 50 * o && y < son.gemi[1] + 14 * o) return 'gemi';
   }
@@ -106,6 +111,8 @@ export function sahneBaslat(on: { dron(): void; gemi(): void; ekran(): void; dur
   $('#now').addEventListener('click', () => { sahne.manual = false; live(); });
   addEventListener('resize', () => { size(); draw(performance.now()); });
   size(); live(); draw(0); setInterval(live, 20000);
+  /* yazı tipi inince başlığın genişliği değişir, yerleşimi yenile */
+  document.fonts?.ready.then(() => { size(); draw(performance.now()); });
   let last = 0;
   const loop = (n: number) => {
     if (!still.matches && n - last > 30 && !on.durdur()) { ilerlet(last ? (n - last) / 1000 : 0); last = n; draw(n); }

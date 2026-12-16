@@ -1,50 +1,136 @@
-/** Odadaki iki kişi: Şeyma ve patronu. Yan profilden, düz renklerle çizilir.
+/** Ofisteki iki kişi: Şeyma ve patronu. Yandan, gölgeli düz renklerle çizilir.
  *  Ölçüler u=1 için pikseldir; çizerken u ile ölçeklenir. Yerel koordinatta y yukarı doğru eksidir. */
 
 export interface Kisi {
-  ten: string; sac: string; ust: string; alt: string; ayakkabi: string;
-  /** Uzun saç ve topuz */
+  ten: string; sac: string; ust: string; ic: string; alt: string; ayakkabi: string;
+  /** Uzun saç */
   uzunSac: boolean;
   kravat?: string;
+  gozluk?: boolean;
+  /** Ceket mi (yaka çizilir) */
+  ceket?: boolean;
   boy: number;
 }
 
-export const SEYMA: Kisi = { ten: '#e6b08a', sac: '#3b2418', ust: '#e9a23b', alt: '#2f4a7a', ayakkabi: '#1d2433', uzunSac: true, boy: 1 };
-export const PATRON: Kisi = { ten: '#d9a27e', sac: '#4a4440', ust: '#dce9f5', alt: '#2b3446', ayakkabi: '#15181f', uzunSac: false, kravat: '#1f3b70', boy: 1.08 };
+export const SEYMA: Kisi = { ten: '#ebbd9b', sac: '#2e1d15', ust: '#d98f2b', ic: '#f4efe6', alt: '#34507e', ayakkabi: '#f0ebe3', uzunSac: true, boy: 1 };
+export const PATRON: Kisi = { ten: '#d9a582', sac: '#3a3532', ust: '#33415a', ic: '#e9eff6', alt: '#2c374d', ayakkabi: '#1a1512', uzunSac: false, kravat: '#8a2c3a', gozluk: true, ceket: true, boy: 1.08 };
 
 export type OturmaPozu = 'yaz' | 'dusun' | 'sevin' | 'don';
 
-const cizgi = (c: CanvasRenderingContext2D, renk: string, kalin: number, ...n: number[]) => {
-  c.strokeStyle = renk; c.lineWidth = kalin; c.lineCap = 'round'; c.lineJoin = 'round';
-  c.beginPath(); c.moveTo(n[0], n[1]); for (let i = 2; i < n.length; i += 2) c.lineTo(n[i], n[i + 1]); c.stroke();
-};
+type N = [number, number];
 const daire = (c: CanvasRenderingContext2D, renk: string, x: number, y: number, r: number) => { c.fillStyle = renk; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
 
-/** Baş: (x,y) merkez. yuz: 1 sağa bakar, -1 sola. */
-function bas(c: CanvasRenderingContext2D, k: Kisi, x: number, y: number, yuz: number, gulumse: boolean) {
+/** İki ucu yuvarlak, incelen uzuv */
+function uzuv(c: CanvasRenderingContext2D, renk: string, a: N, b: N, w1: number, w2: number) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+  c.fillStyle = renk; c.beginPath();
+  c.moveTo(a[0] + nx * w1 / 2, a[1] + ny * w1 / 2); c.lineTo(b[0] + nx * w2 / 2, b[1] + ny * w2 / 2);
+  c.lineTo(b[0] - nx * w2 / 2, b[1] - ny * w2 / 2); c.lineTo(a[0] - nx * w1 / 2, a[1] - ny * w1 / 2); c.fill();
+  c.beginPath(); c.arc(a[0], a[1], w1 / 2, 0, 7); c.arc(b[0], b[1], w2 / 2, 0, 7); c.fill();
+}
+
+/** Diz ya da dirsek: iki uç arasında, verilen yöne bükülen eklem */
+function eklem(a: N, b: N, l1: number, l2: number, yon: number): N {
+  const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.min(Math.hypot(dx, dy), l1 + l2 - .01);
+  const x = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - x * x)), ux = dx / (Math.hypot(dx, dy) || 1), uy = dy / (Math.hypot(dx, dy) || 1);
+  return [a[0] + ux * x - uy * h * yon, a[1] + uy * x + ux * h * yon];
+}
+
+function el(c: CanvasRenderingContext2D, k: Kisi, p: N, r = 5) {
+  daire(c, k.ten, p[0], p[1], r);
+  c.fillStyle = 'rgba(0,0,0,.12)'; c.beginPath(); c.arc(p[0], p[1], r, .3, 2.2); c.fill();
+}
+
+function ayakkabi(c: CanvasRenderingContext2D, k: Kisi, p: N) {
+  c.fillStyle = k.ayakkabi; c.beginPath();
+  c.moveTo(p[0] - 6, p[1] - 6); c.quadraticCurveTo(p[0] + 4, p[1] - 9, p[0] + 15, p[1] - 3);
+  c.quadraticCurveTo(p[0] + 18, p[1] + 2, p[0] + 12, p[1] + 3); c.lineTo(p[0] - 7, p[1] + 3); c.closePath(); c.fill();
+  c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(p[0] - 7, p[1] + 1, 20, 2);
+}
+
+/** Baş: (x,y) baş merkezi. yuz: 1 sağa bakar, -1 sola. */
+function bas(c: CanvasRenderingContext2D, k: Kisi, x: number, y: number, yuz: number, gulumse: boolean, t: number) {
   c.save(); c.translate(x, y); c.scale(yuz, 1);
-  if (k.uzunSac) { c.fillStyle = k.sac; c.fillRect(-19, -4, 12, 30); daire(c, k.sac, -19, -9, 9); }
-  daire(c, k.sac, -3, -3, 17);
-  daire(c, k.ten, 3, 1, 14.5);
-  /* kulak, göz, kaş */
-  daire(c, k.ten, -5, 2, 4);
-  if (!k.uzunSac) { c.fillStyle = k.sac; c.beginPath(); c.arc(-2, -4, 16, Math.PI * 1.05, Math.PI * 1.95); c.fill(); }
-  else { c.fillStyle = k.sac; c.beginPath(); c.arc(1, -5, 15, Math.PI * 1.02, Math.PI * 1.85); c.fill(); }
-  daire(c, '#1d2433', 11, -1, 1.8);
-  cizgi(c, '#1d2433', 1.6, 8, -6, 14, -6.5);
-  if (gulumse) { c.strokeStyle = '#7a3b2a'; c.lineWidth = 1.6; c.beginPath(); c.arc(11, 6, 3.5, .2, Math.PI - .6); c.stroke(); }
-  else cizgi(c, '#7a3b2a', 1.4, 9, 8, 13, 8);
+  /* arka saç (uzun saç omza iner) */
+  if (k.uzunSac) {
+    c.fillStyle = k.sac; c.beginPath();
+    c.moveTo(-2, -16); c.quadraticCurveTo(-17, -14, -16, 4); c.quadraticCurveTo(-18, 22, -14, 34);
+    c.quadraticCurveTo(-6, 37, -1, 30); c.lineTo(-1, 8); c.closePath(); c.fill();
+  }
+  /* boyun */
+  c.fillStyle = k.ten; c.fillRect(-5, 8, 10, 14);
+  c.fillStyle = 'rgba(0,0,0,.14)'; c.fillRect(-5, 8, 10, 5);
+  /* yüz: kafa ve çene */
+  c.fillStyle = k.ten; c.beginPath();
+  c.moveTo(-11, -4); c.quadraticCurveTo(-12, -16, 0, -16); c.quadraticCurveTo(12, -16, 12.5, -4);
+  c.lineTo(15.5, 2); c.lineTo(12.5, 4); c.quadraticCurveTo(13, 11, 9, 13); c.quadraticCurveTo(3, 15, -3, 12);
+  c.quadraticCurveTo(-11, 8, -11, -4); c.fill();
+  /* yanak */
+  c.fillStyle = 'rgba(230,110,100,.22)'; c.beginPath(); c.arc(7, 5, 3.4, 0, 7); c.fill();
+  /* kulak */
+  if (!k.uzunSac) { c.fillStyle = k.ten; c.beginPath(); c.ellipse(-3, 0, 3, 4.4, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(0,0,0,.15)'; c.beginPath(); c.ellipse(-3, 0, 1.5, 2.6, 0, 0, 7); c.fill(); }
+  /* göz: arada kırpar */
+  const kirp = (t * 1.3 + x * .01) % 4 < .12;
+  c.fillStyle = '#1d1a1a';
+  if (kirp) c.fillRect(5.5, -1.5, 4, 1.2);
+  else { c.beginPath(); c.ellipse(7.5, -1.2, 1.6, 2.1, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.fillRect(7.6, -2.4, .9, .9); }
+  if (k.uzunSac && !kirp) { c.strokeStyle = '#1d1a1a'; c.lineWidth = 1; c.beginPath(); c.moveTo(9, -2.6); c.lineTo(11, -3.6); c.stroke(); }
+  /* kaş */
+  c.strokeStyle = k.sac; c.lineWidth = 1.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(4.5, -6); c.quadraticCurveTo(7.5, -7.6, 10.5, -6.2); c.stroke();
+  /* ağız */
+  c.strokeStyle = '#8a3f32'; c.lineWidth = 1.3;
+  c.beginPath(); if (gulumse) c.arc(9.4, 7.4, 2.6, .25, Math.PI - .7); else { c.moveTo(8, 8.6); c.lineTo(11.2, 8.2); } c.stroke();
+  /* ön saç */
+  c.fillStyle = k.sac; c.beginPath();
+  if (k.uzunSac) {
+    c.moveTo(-12, 2); c.quadraticCurveTo(-15, -17, 1, -18); c.quadraticCurveTo(12, -18, 13.5, -7);
+    c.quadraticCurveTo(8, -12, 2, -9); c.quadraticCurveTo(-3, -6, -4, 4); c.quadraticCurveTo(-8, 6, -12, 2);
+  } else {
+    c.moveTo(-11.5, 1); c.quadraticCurveTo(-14, -16, 0, -17.5); c.quadraticCurveTo(11, -18, 13, -9);
+    c.quadraticCurveTo(7, -11.5, 1, -10.5); c.quadraticCurveTo(-5, -9, -6.5, -3); c.lineTo(-8.5, 2); c.closePath();
+  }
+  c.fill();
+  /* saç parlaması */
+  c.strokeStyle = 'rgba(255,255,255,.16)'; c.lineWidth = 1.6; c.beginPath(); c.arc(-1, -4, 11, -2.5, -1.6); c.stroke();
+  if (!k.uzunSac) { c.fillStyle = '#8d8781'; c.beginPath(); c.moveTo(-8.5, -4); c.lineTo(-6.2, -4); c.lineTo(-7, 2); c.lineTo(-8.7, 2); c.fill(); }
+  /* gözlük */
+  if (k.gozluk) {
+    c.strokeStyle = '#1d2433'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(4, -4.6, 8, 6.4, 2); c.stroke();
+    c.beginPath(); c.moveTo(4, -2.5); c.lineTo(-2, -2); c.stroke();
+  }
+  c.restore();
+}
+
+/** Gövde: omuzdan bele. Ceketliyse yaka, kravat; değilse içlik ve hırka. */
+function govde(c: CanvasRenderingContext2D, k: Kisi, x: number, y: number, egim: number) {
+  c.save(); c.translate(x, y); c.rotate(egim);
+  const yol = () => { c.beginPath(); c.moveTo(-12, -62); c.quadraticCurveTo(-2, -68, 13, -62); c.quadraticCurveTo(18, -40, 13, -6); c.lineTo(12, 0); c.lineTo(-11, 0); c.quadraticCurveTo(-15, -36, -12, -62); };
+  /* içlik ön şerit */
+  c.fillStyle = k.ic; yol(); c.fill();
+  c.save(); yol(); c.clip();
+  c.fillStyle = k.ust; c.beginPath(); c.moveTo(-14, -66); c.lineTo(k.ceket ? 8 : 6, -66); c.lineTo(k.ceket ? 6 : 9, -30); c.lineTo(k.ceket ? 12 : 10, 2); c.lineTo(-14, 2); c.fill();
+  if (k.ceket) { c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.moveTo(8, -66); c.lineTo(3, -44); c.lineTo(6, -40); c.fill(); }
+  if (k.kravat) { c.fillStyle = k.kravat; c.beginPath(); c.moveTo(10, -60); c.lineTo(14, -60); c.lineTo(15, -26); c.lineTo(12, -21); c.lineTo(10, -26); c.fill(); }
+  /* sırt gölgesi */
+  c.fillStyle = 'rgba(0,0,0,.13)'; c.fillRect(-16, -70, 9, 72);
+  c.restore();
   c.restore();
 }
 
 /** Ofis sandalyesi: x koltuk ortası, yerel 0 zemin */
 function sandalye(c: CanvasRenderingContext2D) {
-  cizgi(c, '#2b3446', 4, -26, -6, 26, -6);
-  for (const x of [-24, 0, 24]) daire(c, '#14181f', x, -4, 4);
-  c.fillStyle = '#3b4456'; c.fillRect(-3, -62, 6, 56);
-  c.fillStyle = '#2b3446'; c.beginPath(); c.roundRect(-34, -74, 66, 11, 5); c.fill();
-  c.beginPath(); c.roundRect(-48, -156, 13, 86, 6); c.fill();
-  c.fillStyle = '#3b4456'; c.fillRect(-42, -80, 5, 10);
+  c.strokeStyle = '#2b3446'; c.lineWidth = 4; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(-28, -7); c.lineTo(28, -7); c.stroke();
+  for (const x of [-26, 0, 26]) daire(c, '#14181f', x, -4, 4);
+  c.fillStyle = '#5b6578'; c.fillRect(-3, -64, 6, 58);
+  c.fillStyle = '#232a38'; c.beginPath(); c.roundRect(-36, -76, 70, 12, 6); c.fill();
+  /* sırtlık: file */
+  c.fillStyle = '#232a38'; c.beginPath(); c.roundRect(-50, -168, 15, 94, 7); c.fill();
+  c.strokeStyle = '#3c4659'; c.lineWidth = 1.2;
+  for (let y = -160; y < -80; y += 9) { c.beginPath(); c.moveTo(-48, y); c.lineTo(-37, y + 5); c.stroke(); }
+  c.fillStyle = '#5b6578'; c.fillRect(-44, -82, 5, 10);
+  /* kolçak */
+  c.fillStyle = '#2b3446'; c.fillRect(-24, -110, 34, 6); c.fillRect(-20, -106, 5, 30);
 }
 
 /** Şeyma kahveye gidince masada kalan boş sandalye */
@@ -52,34 +138,38 @@ export function bosSandalye(c: CanvasRenderingContext2D, x: number, z: number, u
   c.save(); c.translate(x, z); c.scale(u, u); sandalye(c); c.restore();
 }
 
-/** Masada oturan Şeyma. x: sandalye ortası, z: zemin y'si, masa: masa üstünün z'ye göre yüksekliği (u=1).
- *  Döndürdüğü nokta baş üstü (ekran koordinatı). */
+/** Masada oturan kişi. x: sandalye ortası, z: zemin y'si. Döndürdüğü nokta baş üstü (ekran koordinatı). */
 export function oturan(c: CanvasRenderingContext2D, x: number, z: number, u: number, poz: OturmaPozu, t: number, k = SEYMA): [number, number] {
   c.save(); c.translate(x, z); c.scale(u, u);
   sandalye(c);
+  const nefes = Math.sin(t * 1.6) * 1;
+  /* arka kol (yazarken) */
+  if (poz === 'yaz') {
+    const om: N = [4, -140], h: N = [52 + Math.sin(t * 6 + 2) * 3, -119 + Math.sin(t * 17) * 2], d = eklem(om, h, 32, 34, 1);
+    uzuv(c, shade(k.ust), om, d, 11, 9); uzuv(c, shade(k.ust), d, h, 9, 7); el(c, k, h, 4.5);
+  }
   /* bacaklar: kalça → diz → ayak */
-  cizgi(c, k.alt, 20, -10, -80, 36, -76);
-  cizgi(c, k.alt, 16, 36, -76, 44, -12);
-  c.fillStyle = k.ayakkabi; c.beginPath(); c.ellipse(52, -6, 13, 6, 0, 0, 7); c.fill();
+  uzuv(c, k.alt, [-8, -82], [36, -80], 22, 16);
+  uzuv(c, k.alt, [36, -80], [42, -14], 15, 12);
+  ayakkabi(c, k, [42, -6]);
   /* gövde */
-  const nefes = Math.sin(t * 1.6) * 1.2;
-  c.fillStyle = k.ust; c.beginPath(); c.roundRect(-26, -142 + nefes, 34, 70 - nefes, [12, 14, 6, 6]); c.fill();
-  c.fillStyle = k.ten; c.fillRect(-9, -150 + nefes, 9, 10);
+  govde(c, k, -2, -80 + nefes * .3, poz === 'dusun' ? .02 : .1);
   /* baş */
   const yuz = poz === 'don' ? -1 : 1;
-  bas(c, k, -4, -166 + nefes, yuz, poz === 'sevin');
-  /* kol */
-  const omuz: [number, number] = [-8, -132 + nefes];
-  let dirsek: [number, number], el: [number, number];
-  if (poz === 'dusun') { dirsek = [16, -104]; el = [6, -152]; }
-  else if (poz === 'sevin') { dirsek = [6, -168]; el = [18, -196 + Math.sin(t * 9) * 3]; }
-  else if (poz === 'don') { dirsek = [12, -100]; el = [40, -112]; }
-  else { const vur = Math.sin(t * 18) * 2.5; dirsek = [20, -100]; el = [66 + Math.sin(t * 7) * 4, -120 + vur]; }
-  cizgi(c, k.ust, 13, ...omuz, ...dirsek);
-  cizgi(c, k.ust, 11, ...dirsek, ...el);
-  daire(c, k.ten, el[0], el[1], 5.5);
+  bas(c, k, 4, -166 + nefes, yuz, poz === 'sevin', t);
+  /* ön kol */
+  const omuz: N = [0, -136 + nefes];
+  let elp: N;
+  if (poz === 'dusun') elp = [12, -152];
+  else if (poz === 'sevin') elp = [16, -198 + Math.sin(t * 9) * 3];
+  else if (poz === 'don') elp = [36, -112];
+  else elp = [56 + Math.sin(t * 7) * 3, -121 + Math.sin(t * 18) * 2.5];
+  const dirsek = eklem(omuz, elp, 34, 34, 1);
+  uzuv(c, k.ust, omuz, dirsek, 12, 10); uzuv(c, k.ust, dirsek, elp, 10, 8);
+  c.fillStyle = k.ic; c.beginPath(); c.arc(elp[0] - (elp[0] - dirsek[0]) * .12, elp[1] - (elp[1] - dirsek[1]) * .12, 4.6, 0, 7); c.fill();
+  el(c, k, elp, 5);
   c.restore();
-  return [x - 4 * u, z - 190 * u];
+  return [x + 4 * u, z - 186 * u];
 }
 
 /** Ayakta duran ya da yürüyen kişi. yon: 1 sağa, -1 sola. adim: yürüme evresi (radyan), duruyorsa 0.
@@ -87,27 +177,45 @@ export function oturan(c: CanvasRenderingContext2D, x: number, z: number, u: num
 export function ayakta(c: CanvasRenderingContext2D, x: number, z: number, u: number, yon: number, adim: number, k: Kisi, tasi?: 'kupa' | 'tablet' | 'bos-kupa'): [number, number] {
   const s = u * k.boy;
   c.save(); c.translate(x, z); c.scale(s * yon, s);
-  const a = Math.sin(adim) * .42, kalca: [number, number] = [0, -92];
-  const ayak = (aci: number): [number, number] => [Math.sin(aci) * 86, -92 + Math.cos(aci) * 86];
-  const arka = ayak(-a), on = ayak(a);
-  /* arka bacak biraz koyu */
-  c.globalAlpha = .85; cizgi(c, k.alt, 16, ...kalca, ...arka); c.fillStyle = k.ayakkabi; c.beginPath(); c.ellipse(arka[0] + 6, arka[1] - 3, 12, 6, 0, 0, 7); c.fill(); c.globalAlpha = 1;
-  cizgi(c, k.alt, 16, ...kalca, ...on); c.fillStyle = k.ayakkabi; c.beginPath(); c.ellipse(on[0] + 6, on[1] - 3, 12, 6, 0, 0, 7); c.fill();
-  const zipla = Math.abs(Math.sin(adim)) * 2;
+  const a = Math.sin(adim) * .38, zipla = Math.abs(Math.sin(adim)) * 2.2;
+  const kalca: N = [0, -94 + zipla * .5];
+  const bacak = (aci: number, koyu: boolean) => {
+    const diz: N = [kalca[0] + Math.sin(aci) * 45, kalca[1] + Math.cos(aci) * 45];
+    const bukul = aci < 0 ? -aci * 1.1 : .04;
+    const bilek: N = [diz[0] + Math.sin(aci - bukul) * 44, diz[1] + Math.cos(aci - bukul) * 44];
+    const renk = koyu ? shade(k.alt) : k.alt;
+    uzuv(c, renk, kalca, diz, 17, 14); uzuv(c, renk, diz, bilek, 14, 11);
+    ayakkabi(c, k, [bilek[0], Math.min(-3, bilek[1] + 3)]);
+  };
+  /* arka kol ve bacak */
+  const omuz: N = [1, -158 + zipla];
+  if (!tasi) { const h: N = [Math.sin(a) * 30 + 2, -92 + zipla - Math.abs(a) * 6]; const d = eklem(omuz, h, 34, 32, 1); uzuv(c, shade(k.ust), omuz, d, 11, 9); uzuv(c, shade(k.ust), d, h, 9, 8); el(c, k, h, 4.5); }
+  bacak(-a, true);
+  bacak(a, false);
   c.translate(0, -zipla);
-  c.fillStyle = k.ust; c.beginPath(); c.roundRect(-17, -166, 34, 80, [12, 12, 6, 6]); c.fill();
-  if (k.kravat) { c.fillStyle = k.kravat; c.beginPath(); c.moveTo(9, -160); c.lineTo(14, -160); c.lineTo(15, -122); c.lineTo(11, -116); c.lineTo(8, -122); c.fill(); }
-  c.fillStyle = k.ten; c.fillRect(-4, -174, 9, 10);
-  bas(c, k, 2, -190, 1, false);
-  const omuz: [number, number] = [0, -156];
+  govde(c, k, 0, -92, 0);
+  bas(c, k, 2, -186, 1, false, adim);
   if (tasi) {
-    cizgi(c, k.ust, 12, ...omuz, 8, -124); cizgi(c, k.ust, 10, 8, -124, 28, -128); daire(c, k.ten, 30, -128, 5);
-    if (tasi === 'tablet') { c.fillStyle = '#1d2433'; c.fillRect(28, -146, 6, 34); c.fillStyle = '#8fd3ff'; c.fillRect(29, -143, 3, 28); }
-    else { c.fillStyle = '#fff'; c.fillRect(28, -142, 16, 18); c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(45, -133, 5, -1.4, 1.4); c.stroke(); if (tasi === 'kupa') { c.fillStyle = '#6b3a1f'; c.fillRect(30, -140, 12, 3); } }
+    const h: N = [30, -128], d: N = [6, -122];
+    uzuv(c, k.ust, [1, -156], d, 12, 10); uzuv(c, k.ust, d, h, 10, 8);
+    if (tasi === 'tablet') { c.fillStyle = '#1d2433'; c.beginPath(); c.roundRect(27, -150, 7, 38, 2); c.fill(); c.fillStyle = '#8fd3ff'; c.fillRect(28.5, -146, 3, 30); }
+    else {
+      c.fillStyle = '#fff'; c.beginPath(); c.roundRect(28, -144, 15, 18, 2); c.fill();
+      c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(44, -135, 5, -1.4, 1.4); c.stroke();
+      c.fillStyle = '#c9603a'; c.fillRect(28, -139, 15, 5);
+      if (tasi === 'kupa') { c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(34, -148); c.quadraticCurveTo(38, -154, 34, -160); c.stroke(); }
+    }
+    el(c, k, h, 5);
   } else {
-    const el: [number, number] = [Math.sin(-a) * 50 + 2, -156 + Math.cos(a) * 58];
-    cizgi(c, k.ust, 12, ...omuz, ...el); daire(c, k.ten, el[0], el[1], 5);
+    const h: N = [Math.sin(-a) * 30 + 4, -92 - Math.abs(a) * 6], d = eklem([1, -156], h, 34, 32, 1);
+    uzuv(c, k.ust, [1, -156], d, 12, 10); uzuv(c, k.ust, d, h, 10, 8); el(c, k, h, 5);
   }
   c.restore();
   return [x, z - 206 * s];
+}
+
+/** Rengi biraz koyulaştırır (arka uzuvlar için) */
+function shade(hex: string) {
+  const n = parseInt(hex.slice(1), 16), f = .78;
+  return `rgb(${Math.round((n >> 16) * f)},${Math.round((n >> 8 & 255) * f)},${Math.round((n & 255) * f)})`;
 }

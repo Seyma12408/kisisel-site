@@ -6,8 +6,18 @@
     "aciklama": "2026 yazında Microsoft Türkiye AI Innovators stajında geliştirdim. Belge işleme, bilgi erişimi, yerel model bağlantısı ve cevap üretimini kapsıyor. Model yerelde çalışıyor; uydurma cevapları azaltmak ve veriyi gizli tutmak için prompt engineering çalışmaları yaptım.",
     "sorun": "Bir belge hakkında soru sorduğunda modelin uydurması ve belgenin bilgisayardan dışarı çıkması.",
     "katki": "Uygulamanın tamamını ben yazdım: PDF'i parçalara bölme, embedding ile arama, yerel modelle cevap üretme ve cevabın hangi sayfadan geldiğini gösterme.",
-    "teknolojiler": ["Python", "RAG", "Foundry Local", "Qwen3", "SQLite", "PyMuPDF", "Streamlit"],
-    "etiketler": ["Microsoft Türkiye stajı"],
+    "teknolojiler": [
+      "Python",
+      "RAG",
+      "Foundry Local",
+      "Qwen3",
+      "SQLite",
+      "PyMuPDF",
+      "Streamlit"
+    ],
+    "etiketler": [
+      "Microsoft Türkiye stajı"
+    ],
     "tur": "Yapay zekâ",
     "ekranGoruntusu": "",
     "kod": "https://github.com/Seyma12408/localmind",
@@ -21,7 +31,14 @@
     "aciklama": "Uçuş aranıyor, birden çok yolcuyla rezervasyon yapılıyor, PNR ile bulunup check-in tamamlanıyor. Üzerinde bir AI seyahat asistanı, talep tahmini ve fazla rezervasyon önerileri var.",
     "sorun": "Bir havayolunun uçuş, rezervasyon ve check-in akışını tek uygulamada yönetmesi.",
     "katki": "Uçuş, rezervasyon, yolcu ve check-in modüllerini; ML.NET ile talep tahminini ve AI seyahat asistanını yazdım.",
-    "teknolojiler": ["C#", "ASP.NET Core MVC", "MongoDB", "AutoMapper", "ML.NET", "OpenAI API"],
+    "teknolojiler": [
+      "C#",
+      "ASP.NET Core MVC",
+      "MongoDB",
+      "AutoMapper",
+      "ML.NET",
+      "OpenAI API"
+    ],
     "etiketler": [],
     "tur": "Web uygulaması",
     "ekranGoruntusu": "",
@@ -36,8 +53,17 @@
     "aciklama": "2 Adam Yazılım’daki backend stajımda görev aldığım proje. Ürün, kategori, depo, raf, tedarikçi, lot ve stok modüllerine katkı verdim; DTO, veri doğrulama ve raporlama tarafında çalıştım.",
     "sorun": "Bir firmanın ürünlerini hangi depoda, hangi rafta, hangi lotla tuttuğunu ve stok hareketlerini izlemesi.",
     "katki": "Ürün, kategori, depo, raf, tedarikçi, lot ve stok modüllerine katkı verdim; DTO, veri doğrulama ve raporlama tarafında çalıştım.",
-    "teknolojiler": ["C#", "ASP.NET Core MVC", "EF Core", "SQL Server", "LINQ", "xUnit"],
-    "etiketler": ["2 Adam Yazılım stajı"],
+    "teknolojiler": [
+      "C#",
+      "ASP.NET Core MVC",
+      "EF Core",
+      "SQL Server",
+      "LINQ",
+      "xUnit"
+    ],
+    "etiketler": [
+      "2 Adam Yazılım stajı"
+    ],
     "tur": "Web uygulaması",
     "ekranGoruntusu": "",
     "kod": "https://github.com/Seyma12408/MedixFlow",
@@ -50,9 +76,18 @@
     "ozet": "Bir elektrik firması için tanıtım sitesi, yönetim paneli ve sahada kullanılan depo uygulaması.",
     "aciklama": "Tek bir ASP.NET Core projesinde üç uygulama çalışıyor. Tanıtım sitesinde hizmetler, projeler ve teklif formu var. VoltPanel'de işler, takvim, müşteriler, teklifler, stok, ölçümler ve raporlar yönetiliyor. Saha & Depo uygulamasında teknisyen barkodla stok giriş çıkışı yapıyor, günün işlerini, kontrol listesini, fotoğraf, ölçüm ve imzayı kaydediyor.",
     "sorun": "Bir elektrik firmasının web sitesini, tekliflerini, stokunu ve sahadaki teknisyenlerini tek yerden yönetmesi.",
-    "katki": "",
-    "teknolojiler": ["C#", ".NET 10", "ASP.NET Core MVC", "PostgreSQL", "EF Core", "Identity"],
-    "etiketler": ["Gerçek müşteri"],
+    "katki": "Projeyi baştan sona ben geliştirdim.",
+    "teknolojiler": [
+      "C#",
+      ".NET 10",
+      "ASP.NET Core MVC",
+      "PostgreSQL",
+      "EF Core",
+      "Identity"
+    ],
+    "etiketler": [
+      "Gerçek müşteri"
+    ],
     "tur": "Web uygulaması",
     "ekranGoruntusu": "",
     "kod": "https://github.com/Seyma12408/aslan-elektrik",
@@ -66,8 +101,17 @@
     "aciklama": "Öğrenciler hesap açıp eğitimlere kaydoluyor, videoları altyazıyla izleyip PDF kaynakları açıyor. Yönetim panelinde içerik, medya, kullanıcı rolleri ve işlem günlüğü var. E-posta doğrulama ve parola sıfırlama isteğe bağlı açılıyor.",
     "sorun": "Bir derneğin eğitim içeriklerini kayıtlı öğrencilere düzenli ve güvenli biçimde sunması.",
     "katki": "Seher ile birlikte geliştiriyoruz.",
-    "teknolojiler": ["C#", ".NET 10", "ASP.NET Core MVC", "Identity", "PostgreSQL", "Docker"],
-    "etiketler": ["Ekip projesi"],
+    "teknolojiler": [
+      "C#",
+      ".NET 10",
+      "ASP.NET Core MVC",
+      "Identity",
+      "PostgreSQL",
+      "Docker"
+    ],
+    "etiketler": [
+      "Ekip projesi"
+    ],
     "tur": "Web uygulaması",
     "ekranGoruntusu": "",
     "kod": "https://github.com/Seyma12408/nesiller-portali",
@@ -81,8 +125,18 @@
     "aciklama": "Her esnaf kendi verisiyle ayrı tutuluyor (tenant izolasyonu). Herkese açık API vitrin siteleri besliyor, yönetim API'si React ile yazılan paneli. Proje hâlâ geliştiriliyor, kodu şimdilik paylaşılmıyor.",
     "sorun": "Berber, kuaför, tamirci gibi farklı esnafın aynı altyapıyla kendi sitesine sahip olması.",
     "katki": "Ekipte vitrin siteleri, yani tema uygulamaları bende.",
-    "teknolojiler": ["C#", ".NET 10", "ASP.NET Core Web API", "EF Core", "React", "TypeScript"],
-    "etiketler": ["Ekip projesi", "Geliştiriliyor"],
+    "teknolojiler": [
+      "C#",
+      ".NET 10",
+      "ASP.NET Core Web API",
+      "EF Core",
+      "React",
+      "TypeScript"
+    ],
+    "etiketler": [
+      "Ekip projesi",
+      "Geliştiriliyor"
+    ],
     "tur": "Web API",
     "ekranGoruntusu": "",
     "kod": "",
@@ -95,8 +149,14 @@
     "ozet": "Admin paneli ve kimlik doğrulaması olan canlı uygulama.",
     "aciklama": "Çok katmanlı mimariyle yazdığım, yönetim paneli bulunan web uygulaması. Ana sayfadaki bölümler, villalar, mesajlar, video ve galeri panelden yönetiliyor. Yayında, tarayıcıdan açabilirsin.",
     "sorun": "Bir villa firmasının sitesindeki içeriği kod bilmeden güncelleyebilmesi.",
-    "katki": "",
-    "teknolojiler": ["C#", ".NET 8", "ASP.NET Core MVC", "MongoDB", "Identity"],
+    "katki": "Projeyi baştan sona ben geliştirdim.",
+    "teknolojiler": [
+      "C#",
+      ".NET 8",
+      "ASP.NET Core MVC",
+      "MongoDB",
+      "Identity"
+    ],
     "etiketler": [],
     "tur": "Web uygulaması",
     "ekranGoruntusu": "",
@@ -110,8 +170,14 @@
     "ozet": "Bir inşaat firmasının kurumsal sitesi ve rollere ayrılmış yönetim paneli.",
     "aciklama": "Projeler, hizmetler, ekip, blog ve bülten bölümleri panelden yönetiliyor. Kullanıcı yönetimi yalnızca sistem yöneticisine açık; rol ve engelleme değişiklikleri açık oturumlara anında yansıyor.",
     "sorun": "Firma içinde kimin neyi değiştirebileceğinin rollerle sınırlanması.",
-    "katki": "",
-    "teknolojiler": ["C#", "ASP.NET Core MVC", "EF Core", "SQL Server", "Identity"],
+    "katki": "Projeyi baştan sona ben geliştirdim.",
+    "teknolojiler": [
+      "C#",
+      "ASP.NET Core MVC",
+      "EF Core",
+      "SQL Server",
+      "Identity"
+    ],
     "etiketler": [],
     "tur": "Web uygulaması",
     "ekranGoruntusu": "",
@@ -125,8 +191,13 @@
     "ozet": "Kitap, yazar ve kategori yönetimi.",
     "aciklama": "İlişkili tablolar, CRUD ve veri doğrulama üzerine kurulu yönetim uygulaması.",
     "sorun": "",
-    "katki": "",
-    "teknolojiler": ["C#", "ASP.NET Core MVC", "EF Core", "SQL Server"],
+    "katki": "Projeyi baştan sona ben geliştirdim.",
+    "teknolojiler": [
+      "C#",
+      "ASP.NET Core MVC",
+      "EF Core",
+      "SQL Server"
+    ],
     "etiketler": [],
     "tur": "Web uygulaması",
     "ekranGoruntusu": "",
@@ -140,8 +211,15 @@
     "ozet": "JWT ile giriş yapılan mini e-ticaret API'si ve tek sayfalık ön yüzü.",
     "aciklama": "Katmanlı mimaride bir Web API: ürünler, kategoriler, sepet ve siparişler. Parolalar BCrypt ile saklanıyor, hatalar tek bir ara katmanda yakalanıyor. Ön yüz çatı kullanmadan JavaScript ile yazıldı.",
     "sorun": "",
-    "katki": "",
-    "teknolojiler": ["C#", "ASP.NET Core Web API", "EF Core", "SQL Server", "JWT", "JavaScript"],
+    "katki": "Projeyi baştan sona ben geliştirdim.",
+    "teknolojiler": [
+      "C#",
+      "ASP.NET Core Web API",
+      "EF Core",
+      "SQL Server",
+      "JWT",
+      "JavaScript"
+    ],
     "etiketler": [],
     "tur": "Web API",
     "ekranGoruntusu": "",
@@ -155,8 +233,14 @@
     "ozet": "Görev ve kullanıcı yönetimi için REST API.",
     "aciklama": "Görevler kullanıcılara bağlanıyor, bütün uç noktalar Swagger üzerinden denenebiliyor.",
     "sorun": "",
-    "katki": "",
-    "teknolojiler": ["C#", "ASP.NET Core Web API", "EF Core", "SQL Server", "Swagger"],
+    "katki": "Projeyi baştan sona ben geliştirdim.",
+    "teknolojiler": [
+      "C#",
+      "ASP.NET Core Web API",
+      "EF Core",
+      "SQL Server",
+      "Swagger"
+    ],
     "etiketler": [],
     "tur": "Web API",
     "ekranGoruntusu": "",
@@ -170,8 +254,15 @@
     "ozet": "Go ile yazılmış, JWT girişli görev yönetimi API'si.",
     "aciklama": "Repository, service ve controller katmanlarına ayrılmış bir Go uygulaması. Docker ile tek komutla ayağa kalkıyor, yanında basit bir web arayüzü var.",
     "sorun": "",
-    "katki": "",
-    "teknolojiler": ["Go", "Gin", "GORM", "PostgreSQL", "JWT", "Docker"],
+    "katki": "Projeyi baştan sona ben geliştirdim.",
+    "teknolojiler": [
+      "Go",
+      "Gin",
+      "GORM",
+      "PostgreSQL",
+      "JWT",
+      "Docker"
+    ],
     "etiketler": [],
     "tur": "Web API",
     "ekranGoruntusu": "",

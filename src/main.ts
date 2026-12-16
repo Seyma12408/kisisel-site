@@ -1,4 +1,4 @@
-import './eras/donemler.css';
+import './styles/degiskenler.css';
 import './styles/temel.css';
 import './desktop/masaustu.css';
 import './apps/uygulamalar.css';
@@ -14,7 +14,6 @@ import { icaronApp } from './apps/icaron';
 import { terminalApp, calis, terminalBaslat } from './apps/terminal';
 import { iletisimApp, adresiKopyala } from './apps/iletisim';
 import { hizli, hizliKapat, hizliAcik } from './apps/hizli';
-import { era, donemBaslat } from './eras/donem';
 import { sahneBaslat } from './scene/sahne';
 import { kuleyiAc } from './games/yukle';
 import { oyunlarApp, oyunuAc } from './apps/oyunlar';
@@ -39,7 +38,6 @@ document.addEventListener('click', e => {
   if (b.dataset.open) open(b.dataset.open);
   else if (b.matches('.x')) shut(b.closest<HTMLElement>('.win')!);
   else if (b.dataset.q) ask(b.dataset.q);
-  else if (b.dataset.e) era(b.dataset.e);
   else if (b.id === 'hb') hizli();
   else if (b.id === 'hkapat') hizliKapat();
   else if (b.id === 'copy') adresiKopyala(b);
@@ -58,7 +56,6 @@ document.addEventListener('keydown', e => {
 
 pencereBaslat();
 terminalBaslat();
-donemBaslat();
 sahneBaslat({
   dron: () => open('icaron'),
   gemi: kuleyiAc,

@@ -80,14 +80,6 @@
 .muhur{position:absolute;right:18px;top:50%;width:66px;height:66px;margin-top:-33px}
 
 /* Dönemler */
-[data-era="1995"] :is(.cip,.proje,.kimlik,.sayilar div,.cipler li,.rozet,.ilgi li){border-radius:0;border:2px solid;border-color:#fff #404040 #404040 #fff;background:var(--win)}
-[data-era="1995"] .cip[aria-pressed=true]{border-color:#404040 #fff #fff #404040;background:#b5b7b9;color:#000}
-[data-era="1995"] .kapak,[data-era="1995"] .belge{border-radius:0}
-[data-era="1995"] .pbas{background:#0b4a5c;color:#fff}
-[data-era="1995"] .rozet.canli::before{animation:none}
-[data-era="1995"] .belge{transform:none;box-shadow:4px 4px 0 #404040}
-[data-era="2007"] .proje,[data-era="2007"] .kimlik{background:linear-gradient(#fff,#e3f0fb)}
-[data-era="2007"] .cip[aria-pressed=true]{background:linear-gradient(#5f9fe0,#1f5fae);border-color:#134b93}
 
 @media(max-width:640px){
   .kimlik{grid-template-columns:auto 1fr}.sayilar{grid-column:1/-1;justify-content:stretch}.sayilar div{flex:1}

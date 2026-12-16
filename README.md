@@ -5,7 +5,7 @@ Kişisel sitem. Bir masaüstü gibi açılıyor: arkada Mersin denizine bakan bi
 Canlı: https://starseyma.com.tr
 
 ## İçinde ne var
-- Canvas ile çizilen ofis sahnesi. Saate göre gece ve gündüz oluyor; 1995, 2007 ve 2026 görünümleri var.
+- Canvas ile çizilen ofis sahnesi. Saate göre gece ve gündüz oluyor. Telefonda simgeler alttaki şeride iniyor, ofis aradaki boşluğa sığıyor.
 - Projeler, Hakkımda, Sertifikalar, İletişim ve işe alımcılar için Hızlı bakış pencereleri
 - Bana sor: özgeçmişimden cevap veren, tarayıcıda çalışan küçük bir arama motoru. "Nasıl buldum?" görünümü hangi parçayı hangi puanla bulduğunu gösteriyor.
 - Terminal: `yardim`, `ls`, `cat`, `git log`, `seymafetch`, `oyna dron` ve birkaç gizli komut

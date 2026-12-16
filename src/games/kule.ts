@@ -1,5 +1,5 @@
 import './kule.css';
-import { $, root, still } from '../core/dom';
+import { $, still } from '../core/dom';
 import { mix, rnd } from '../scene/sahne';
 
 /** Konteyner kulesi: vinç sallanır, doğru anda bırakıp kule yaparsın. */
@@ -30,7 +30,7 @@ function ses(f: number, d = .12, tip: OscillatorType = 'triangle') {
 }
 const rekor = () => { try { return +(localStorage.getItem('kule') || 0); } catch { return 0; } };
 
-function ksize() { const s = root.dataset.era === '1995' ? .4 : Math.min(devicePixelRatio || 1, 1.75); kc.width = Math.ceil(innerWidth * s); kc.height = Math.ceil(innerHeight * s); q.setTransform(s, 0, 0, s, 0, 0); }
+function ksize() { const s = Math.min(devicePixelRatio || 1, 1.75); kc.width = Math.ceil(innerWidth * s); kc.height = Math.ceil(innerHeight * s); q.setTransform(s, 0, 0, s, 0, 0); }
 function yeni() { const bw = Math.min(innerWidth * .36, 190); GS = { bw, bh: bw * .43, b: [], can: 3, puan: 0, seri: 0, faz: Math.random() * 6, f: null, par: [], cam: 0, camx: 0, sal: 0, t: 0, sars: 0, yazi: '', yt: 0, bitti: false, dus: [] }; $('#kson').hidden = true; hud(); }
 function hud() { $('#kkat').textContent = String(GS.b.length); $('#kpuan').textContent = String(GS.puan); $('#kcan').textContent = 'Hak: ' + GS.can; }
 

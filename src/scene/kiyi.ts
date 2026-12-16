@@ -15,7 +15,7 @@ export const geceOrani = (hour: number) => Math.max(0, Math.min(1, hour < 12 ? (
 
 export interface KiyiNoktalari { gemi: [number, number]; dron: [number, number]; fener: [number, number] }
 
-export function kiyi(c: CanvasRenderingContext2D, W: number, H: number, ms: number, hour: number, piksel: boolean): KiyiNoktalari {
+export function kiyi(c: CanvasRenderingContext2D, W: number, H: number, ms: number, hour: number): KiyiNoktalari {
   const t = ms / 1000; let k = 0; while (keys[k + 1][0] <= hour) k++;
   const a = keys[k], b = keys[k + 1], m = (hour - a[0]) / (b[0] - a[0]), top = mix(a[1], b[1], m), low = mix(a[2], b[2], m), sea = mix(a[3], b[3], m);
   const night = geceOrani(hour), sl = H * .68;
@@ -27,7 +27,7 @@ export function kiyi(c: CanvasRenderingContext2D, W: number, H: number, ms: numb
   };
 
   let g = c.createLinearGradient(0, 0, 0, sl); g.addColorStop(0, top); g.addColorStop(1, low); c.fillStyle = g; c.fillRect(0, 0, W, H);
-  if (night) for (let i = 0; i < 130; i++) { c.globalAlpha = night * (.45 + .45 * Math.sin(t * 1.3 + i)); c.fillStyle = '#fff'; const r = piksel ? 5 : 1 + rnd(i + 9) * 1.6; c.fillRect(rnd(i) * W, rnd(i + 300) * sl * .8, r, r); }
+  if (night) for (let i = 0; i < 130; i++) { c.globalAlpha = night * (.45 + .45 * Math.sin(t * 1.3 + i)); c.fillStyle = '#fff'; const r = 1 + rnd(i + 9) * 1.6; c.fillRect(rnd(i) * W, rnd(i + 300) * sl * .8, r, r); }
   c.globalAlpha = 1;
   const day = hour > 5.5 && hour < 20.2, p = day ? (hour - 5.5) / 14.7 : ((hour + 24 - 20.2) % 24) / 9.3, ox = W * (.12 + .78 * p), oy = sl - Math.sin(p * Math.PI) * sl * .78 + 20, or = Math.min(W, H) * (day ? .075 : .055);
   g = c.createRadialGradient(ox, oy, or * .5, ox, oy, or * 5); g.addColorStop(0, day ? '#fff3c499' : '#dfe8ff55'); g.addColorStop(1, '#fff0'); c.fillStyle = g; c.fillRect(0, 0, W, sl);

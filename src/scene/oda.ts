@@ -5,8 +5,8 @@ import type { Durum } from './senaryo';
 
 type Dik = { x: number; y: number; w: number; h: number };
 
-/** Başlık yazısının kapladığı yer: pencere ve tahta bunun yanına ya da altına gelir */
-export interface Engel { sag: number; alt: number }
+/** Sahnenin üstündeki arayüz: başlığın sağ ve alt ucu, alttaki şeridin üstü, soldaki simge sütununun sağı */
+export interface Engel { sag: number; alt: number; taban: number; sol: number }
 
 /** Ekran boyutuna göre odadaki her şeyin yeri. u: karakter ölçeği. */
 export interface Yer {
@@ -24,10 +24,12 @@ export interface Yer {
 const sinir = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 export function yerlesim(W: number, H: number, e: Engel): Yer {
-  const mobil = W <= 640, dik = !mobil && H > W * 1.15;
-  const u = mobil ? sinir(W / 660, .5, .66) : dik ? sinir(W / 1050, .62, 1.1) : sinir(Math.min(W / 1440, H / 900), .62, 1.2);
-  const zemin = H - (mobil ? 128 : 92), masaUst = zemin - 115 * u;
-  const sx = mobil ? W * .5 : dik ? W * .62 : W * .58;
+  /* mobil: dik telefon; yatay: yan çevrilmiş telefon; dik: tablet */
+  const mobil = W <= 640, yatay = !mobil && H <= 520, dik = !mobil && !yatay && H > W * 1.15;
+  const u = mobil ? sinir(Math.min(W / 570, (e.taban - e.alt - 60) / 250), .42, .7) : yatay ? sinir(H / 680, .4, .6) : dik ? sinir(Math.min(W / 900, H / 1100), .62, 1) : sinir(Math.min(W / 1440, H / 900), .62, 1.2);
+  const zemin = mobil || yatay ? e.taban : H - 92, masaUst = zemin - 115 * u;
+  const yatayKapi = e.sol + 16;
+  const sx = mobil ? W * .5 : yatay ? Math.max(W * .56, yatayKapi + 112 * u + 170 * u) : dik ? W * .62 : W * .58;
   const masaX1 = Math.min(W - (mobil ? 4 : 14), sx + 520 * u);
   const mon = { x: sx + 118 * u, y: masaUst - 122 * u, w: 150 * u, h: 96 * u };
   const genisMasa = masaX1 - sx >= 510 * u;
@@ -35,10 +37,23 @@ export function yerlesim(W: number, H: number, e: Engel): Yer {
   let pen: Dik, kapi: Dik, tahta: Dik | null = null, dolap: Dik | null = null, saat: [number, number] | null = null, patronDur: number;
   let perde: Dik | null = null, projektor: [number, number] | null = null;
   if (mobil) {
-    const w = W * .42;
-    pen = { x: W * .55, y: 10, w, h: Math.min(w * .8, 160) };
+    /* pencere başlığın altında, monitörün üstünde; sol duvarda tahta ve saat */
+    const w = Math.min(W * .46, 230), ust = e.alt + 14, alt = mon.y - 14;
+    const h = Math.max(60, Math.min(w * .72, alt - ust));
+    pen = { x: W - w - 12, y: ust + Math.max(0, (alt - ust - h) / 2), w, h };
     kapi = { x: 6, y: zemin - 240 * u, w: 110 * u, h: 240 * u };
+    const tw = 250 * u, th = 160 * u;
+    if (pen.x - 22 >= tw && kapi.y - 70 * u - ust >= th) {
+      tahta = { x: 10, y: ust + 6, w: tw, h: th };
+      if (kapi.y - 60 * u > tahta.y + th + 30 * u) saat = [kapi.x + kapi.w / 2, kapi.y - 34 * u];
+    }
     patronDur = Math.max(kapi.x + kapi.w + 20 * u, sx - 96 * u);
+  } else if (yatay) {
+    /* yan telefon: kapı simgelerin yanında başlığın altında, pencere sağ üstte */
+    kapi = { x: yatayKapi, y: zemin - 250 * u, w: 112 * u, h: 250 * u };
+    const x0 = Math.max(e.sag + 20, sx - 30 * u), w = Math.max(160, Math.min(W * .96 - x0, 420 * u));
+    pen = { x: Math.min(x0, W * .97 - w), y: 12, w, h: Math.max(70, Math.min(w * .62, mon.y - 26)) };
+    patronDur = Math.max(kapi.x + kapi.w + 20 * u, sx - 120 * u);
   } else {
     const yanda = W * .96 - (e.sag + 28) >= 270;
     const x0 = yanda ? Math.max(W * .6, e.sag + 28) : W * .6;
@@ -51,8 +66,11 @@ export function yerlesim(W: number, H: number, e: Engel): Yer {
     tahta = { x: tx, y: Math.max(H * .42, e.alt + 36), w: 250 * u, h: 160 * u };
     dolap = { x: tx + 20 * u, y: zemin - 104 * u, w: 120 * u, h: 104 * u };
     if (tahta.y + tahta.h > dolap.y - 60 * u) tahta.y = Math.max(e.alt + 20, dolap.y - 60 * u - tahta.h);
-    kapi = { x: Math.max(W * .28, tahta.x + tahta.w + 46 * u), y: zemin - 250 * u, w: 112 * u, h: 250 * u };
-    if (kapi.x + kapi.w > sx - 150 * u) kapi.x = Math.max(tahta.x + tahta.w + 10 * u, sx - 150 * u - kapi.w);
+    /* tablette tahta kapının üstünde kalır, kapı yalnızca dolaba göre yerleşir */
+    const solSinir = dik ? dolap.x + dolap.w : tahta.x + tahta.w;
+    kapi = { x: Math.max(W * .28, solSinir + (dik ? 40 : 46) * u), y: zemin - 250 * u, w: 112 * u, h: 250 * u };
+    if (kapi.x + kapi.w > sx - 150 * u) kapi.x = Math.max(solSinir + 10 * u, sx - 150 * u - kapi.w);
+    if (dik) tahta.y = Math.min(tahta.y, kapi.y - 96 * u - tahta.h);
     saat = [kapi.x + kapi.w / 2, kapi.y - 54 * u];
     patronDur = Math.max(kapi.x + kapi.w + 30 * u, sx - 150 * u);
     /* perde: tahta ile Şeyma arasında, kapının üstünde */
@@ -62,7 +80,7 @@ export function yerlesim(W: number, H: number, e: Engel): Yer {
     if (pw >= 120 * u && ph >= 60 * u) { perde = { x: (p0 + p1) / 2 - pw / 2, y: py, w: pw, h: ph }; projektor = [dolap.x + 98 * u, dolap.y]; }
   }
   const kupa: [number, number] = [(mon2 ? mon2.x + mon2.w : mon.x + mon.w) + 24 * u, masaUst];
-  const bitki: [number, number] | null = !mobil && W - masaX1 > 70 * u ? [masaX1 + 40 * u, zemin] : null;
+  const bitki: [number, number] | null = !mobil && !yatay && W - masaX1 > 70 * u ? [masaX1 + 40 * u, zemin] : null;
   return {
     W, H, u, mobil, zemin, masaUst, pen, kapi, tahta, dolap, mon, mon2, saat, bitki, perde, projektor, sx,
     masaX0: sx + 28 * u, masaX1, kupa, lamba: genisMasa ? [masaX1 - 18 * u, masaUst] : null,
@@ -76,10 +94,9 @@ export interface OdaSonuc {
   seymaKutu: Dik | null; patronKutu: Dik | null;
 }
 
-export function odaCiz(c: CanvasRenderingContext2D, Y: Yer, d: Durum, ms: number, hour: number, era: string, font: string): OdaSonuc {
+export function odaCiz(c: CanvasRenderingContext2D, Y: Yer, d: Durum, ms: number, hour: number, font: string): OdaSonuc {
   const { W, H, u, zemin, masaUst, pen, kapi, mon } = Y, t = ms / 1000;
   const night = geceOrani(hour), mt = (a: string, b: string) => mix(a, b, night);
-  const piksel = era === '1995';
 
   /* duvar: üstte boya, altta lambri */
   const lambri = zemin - 96 * u;
@@ -100,7 +117,7 @@ export function odaCiz(c: CanvasRenderingContext2D, Y: Yer, d: Durum, ms: number
   const ol = sinir(cam.w / 900, .42, 1);
   c.save(); c.beginPath(); c.rect(cam.x, cam.y, cam.w, cam.h); c.clip();
   c.translate(cam.x, cam.y); c.scale(ol, ol);
-  const k = kiyi(c, cam.w / ol, cam.h / ol, ms, hour, piksel);
+  const k = kiyi(c, cam.w / ol, cam.h / ol, ms, hour);
   c.restore();
   c.fillStyle = 'rgba(255,255,255,.07)'; c.beginPath(); c.moveTo(cam.x + cam.w * .1, cam.y + cam.h); c.lineTo(cam.x + cam.w * .35, cam.y); c.lineTo(cam.x + cam.w * .45, cam.y); c.lineTo(cam.x + cam.w * .2, cam.y + cam.h); c.fill();
   /* jaluzi: üst kısmı kapalı */
@@ -166,7 +183,7 @@ export function odaCiz(c: CanvasRenderingContext2D, Y: Yer, d: Durum, ms: number
       c.fillStyle = mt('d6e6f0', '5d6a8c'); c.fillRect(kapi.x + lw * .7, kapi.y + kapi.h * .1, lw * .14, kapi.h * .55);
       c.fillStyle = '#c9ced6'; c.fillRect(kapi.x + lw * .74, kapi.y + kapi.h * .52, lw * .18, 4 * u);
       c.fillStyle = mt('ffffff', 'b6bdd8'); c.fillRect(kapi.x + lw * .14, kapi.y + kapi.h * .2, lw * .48, 18 * u);
-      if (!piksel) { c.fillStyle = '#2b3446'; c.font = `700 ${7 * u}px ${font}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('YAZILIM', kapi.x + lw * .38, kapi.y + kapi.h * .2 + 9 * u); }
+      c.fillStyle = '#2b3446'; c.font = `700 ${7 * u}px ${font}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('YAZILIM', kapi.x + lw * .38, kapi.y + kapi.h * .2 + 9 * u);
     } }
 
   /* projeksiyon: perde, ışık hüzmesi, projektör, konsol */
@@ -214,8 +231,8 @@ export function odaCiz(c: CanvasRenderingContext2D, Y: Yer, d: Durum, ms: number
   } else bosSandalye(c, Y.sx, zemin, u);
 
   /* ekranlar */
-  ekran(c, mon, u, d, era, t, font);
-  if (Y.mon2) ikinciEkran(c, Y.mon2, u, d, era, t);
+  ekran(c, mon, u, d, t, font);
+  if (Y.mon2) ikinciEkran(c, Y.mon2, u, d, t);
 
   /* kupa */
   const [kx, ky] = Y.kupa;
@@ -223,7 +240,7 @@ export function odaCiz(c: CanvasRenderingContext2D, Y: Yer, d: Durum, ms: number
     c.fillStyle = '#fff'; c.beginPath(); c.roundRect(kx - 8 * u, ky - 20 * u, 16 * u, 20 * u, 2 * u); c.fill();
     c.strokeStyle = '#fff'; c.lineWidth = 3 * u; c.beginPath(); c.arc(kx + 9 * u, ky - 11 * u, 5 * u, -1.4, 1.4); c.stroke();
     c.fillStyle = '#c9603a'; c.fillRect(kx - 8 * u, ky - 14 * u, 16 * u, 5 * u);
-    if (d.kahve > .3 && !piksel) {
+    if (d.kahve > .3) {
       c.strokeStyle = `rgba(255,255,255,${.35 * Math.min(1, d.kahve)})`; c.lineWidth = 2 * u;
       for (const s of [-3, 3]) { c.beginPath(); c.moveTo(kx + s * u, ky - 24 * u); c.bezierCurveTo(kx + s * u + Math.sin(t * 2 + s) * 5 * u, ky - 32 * u, kx + s * u - Math.sin(t * 2 + s) * 5 * u, ky - 38 * u, kx + s * u, ky - 46 * u); c.stroke(); }
     }
@@ -305,18 +322,16 @@ function tahtaCiz(c: CanvasRenderingContext2D, p: Dik, u: number, d: Durum, mt: 
 }
 
 /** Masadaki ana ekran: kod satırları kayar, altta derleme durumu */
-function ekran(c: CanvasRenderingContext2D, m: Dik, u: number, d: Durum, era: string, t: number, font: string) {
-  const crt = era === '1995', eski = era === '2007';
-  const kasa = crt ? '#d8d0bc' : eski ? '#14161c' : '#1d2433', b = (crt ? 12 : eski ? 9 : 5) * u;
-  c.fillStyle = crt ? '#bfb6a0' : '#2b3446';
-  if (crt) { c.fillRect(m.x + m.w * .2, m.y + m.h, m.w * .6, 26 * u); c.fillStyle = '#a89f88'; c.beginPath(); c.moveTo(m.x + m.w, m.y + 8 * u); c.lineTo(m.x + m.w + 22 * u, m.y + 22 * u); c.lineTo(m.x + m.w + 22 * u, m.y + m.h - 8 * u); c.lineTo(m.x + m.w, m.y + m.h); c.fill(); }
-  else { c.fillRect(m.x + m.w / 2 - 4 * u, m.y + m.h, 8 * u, 22 * u); c.fillRect(m.x + m.w / 2 - 26 * u, m.y + m.h + 22 * u, 52 * u, 4 * u); }
-  c.fillStyle = kasa; c.beginPath(); c.roundRect(m.x, m.y, m.w, m.h, (crt ? 8 : 4) * u); c.fill();
-  const ex = m.x + b, ey = m.y + b, ew = m.w - 2 * b, eh = m.h - 2 * b - (crt ? 6 * u : 0);
-  c.fillStyle = crt ? '#031a08' : eski ? '#0b2a4a' : '#0f1b2d'; c.fillRect(ex, ey, ew, eh);
+function ekran(c: CanvasRenderingContext2D, m: Dik, u: number, d: Durum, t: number, font: string) {
+  const b = 5 * u;
+  c.fillStyle = '#2b3446';
+  c.fillRect(m.x + m.w / 2 - 4 * u, m.y + m.h, 8 * u, 22 * u); c.fillRect(m.x + m.w / 2 - 26 * u, m.y + m.h + 22 * u, 52 * u, 4 * u);
+  c.fillStyle = '#1d2433'; c.beginPath(); c.roundRect(m.x, m.y, m.w, m.h, 4 * u); c.fill();
+  const ex = m.x + b, ey = m.y + b, ew = m.w - 2 * b, eh = m.h - 2 * b;
+  c.fillStyle = '#0f1b2d'; c.fillRect(ex, ey, ew, eh);
   c.save(); c.beginPath(); c.rect(ex, ey, ew, eh - 11 * u); c.clip();
   const sh = 8 * u, kay = d.kod % 1, ilk = Math.floor(d.kod);
-  const renkler = crt ? ['#3cff7a', '#2bd162', '#7dffa6'] : ['#ffd84d', '#7cc7ff', '#ff8fb1', '#9fe3a5', '#e6edf7'];
+  const renkler = ['#ffd84d', '#7cc7ff', '#ff8fb1', '#9fe3a5', '#e6edf7'];
   for (let i = 0; i < Math.ceil(eh / sh) + 1; i++) {
     const L = ilk + i, y = ey + 4 * u + (i - kay) * sh, girinti = Math.floor(rnd(L * 3.1) * 4) * 6 * u;
     let x = ex + 4 * u + girinti;
@@ -326,31 +341,28 @@ function ekran(c: CanvasRenderingContext2D, m: Dik, u: number, d: Durum, era: st
       c.fillRect(x, y, Math.min(w, ex + ew - 4 * u - x), 3.4 * u); x += w + 4 * u;
     }
   }
-  if (Math.sin(t * 6) > 0) { c.fillStyle = crt ? '#3cff7a' : '#fff'; c.fillRect(ex + ew * .5, ey + eh - 22 * u, 5 * u, 6 * u); }
+  if (Math.sin(t * 6) > 0) { c.fillStyle = '#fff'; c.fillRect(ex + ew * .5, ey + eh - 22 * u, 5 * u, 6 * u); }
   c.restore();
   const ok = d.build === 'ok';
-  c.fillStyle = ok ? (crt ? '#0a5a22' : '#1e9e5a') : '#d62839'; c.fillRect(ex, ey + eh - 11 * u, ew, 11 * u);
+  c.fillStyle = ok ? '#1e9e5a' : '#d62839'; c.fillRect(ex, ey + eh - 11 * u, ew, 11 * u);
   c.fillStyle = '#fff'; c.font = `700 ${7.5 * u}px ${font}`; c.textAlign = 'left'; c.textBaseline = 'middle';
   c.fillText(ok ? '✓ derleme tamam' : '✗ 3 hata', ex + 5 * u, ey + eh - 5.5 * u);
-  if (eski) { c.fillStyle = '#ffffff14'; c.beginPath(); c.moveTo(ex, ey); c.lineTo(ex + ew * .55, ey); c.lineTo(ex, ey + eh * .7); c.fill(); }
-  if (crt) { c.fillStyle = '#7a7262'; c.fillRect(m.x + m.w - 22 * u, m.y + m.h - 9 * u, 12 * u, 3 * u); c.fillStyle = '#3cff7a'; c.fillRect(m.x + 10 * u, m.y + m.h - 9 * u, 4 * u, 3 * u); }
 }
 
 /** İkinci ekran: sunucu yanıt süresi grafiği */
-function ikinciEkran(c: CanvasRenderingContext2D, m: Dik, u: number, d: Durum, era: string, t: number) {
-  const crt = era === '1995';
+function ikinciEkran(c: CanvasRenderingContext2D, m: Dik, u: number, d: Durum, t: number) {
   c.fillStyle = '#2b3446'; c.fillRect(m.x + m.w / 2 - 3 * u, m.y + m.h, 6 * u, 36 * u);
   c.fillRect(m.x + m.w / 2 - 18 * u, m.y + m.h + 36 * u, 36 * u, 4 * u);
-  c.fillStyle = crt ? '#d8d0bc' : '#1d2433'; c.beginPath(); c.roundRect(m.x, m.y, m.w, m.h, 4 * u); c.fill();
+  c.fillStyle = '#1d2433'; c.beginPath(); c.roundRect(m.x, m.y, m.w, m.h, 4 * u); c.fill();
   const b = 5 * u, ex = m.x + b, ey = m.y + b, ew = m.w - 2 * b, eh = m.h - 2 * b;
-  c.fillStyle = crt ? '#031a08' : '#0f1b2d'; c.fillRect(ex, ey, ew, eh);
-  c.strokeStyle = crt ? '#3cff7a' : d.build === 'hata' ? '#ff8f8f' : '#7cc7ff'; c.lineWidth = 1.6 * u; c.beginPath();
+  c.fillStyle = '#0f1b2d'; c.fillRect(ex, ey, ew, eh);
+  c.strokeStyle = d.build === 'hata' ? '#ff8f8f' : '#7cc7ff'; c.lineWidth = 1.6 * u; c.beginPath();
   for (let i = 0; i <= 20; i++) {
     const x = ex + 4 * u + i / 20 * (ew - 8 * u), v = .5 + .3 * Math.sin(i * .9 + t * 1.5) * Math.sin(i * .37 + t * .4), y = ey + eh - 6 * u - v * (eh - 14 * u);
     if (i) c.lineTo(x, y); else c.moveTo(x, y);
   }
   c.stroke();
-  c.fillStyle = crt ? '#3cff7a' : '#9fe3a5'; c.fillRect(ex + 4 * u, ey + 4 * u, 18 * u, 3 * u);
+  c.fillStyle = '#9fe3a5'; c.fillRect(ex + 4 * u, ey + 4 * u, 18 * u, 3 * u);
 }
 
 /** Projeksiyon perdesi. Mola sırasında iner, üstünde basit bir koşu oyunu görünür. */

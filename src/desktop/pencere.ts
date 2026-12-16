@@ -18,7 +18,8 @@ export const apps: Record<string, Uygulama> = {};
 export const ic = (b: string) => `<svg viewBox="0 0 50 50" aria-hidden="true">${b}</svg>`;
 
 let z = 10, count = 0;
-const bar = () => $('.bar').offsetHeight;
+/* alttaki şeridin yüksekliği; telefonda simge şeridi de dahil */
+const bar = () => { const b = $('.bar').getBoundingClientRect().top, i = $('#icons').getBoundingClientRect().top; return innerHeight - (i > innerHeight * .5 ? Math.min(b, i) : b); };
 const fit = new ResizeObserver(es => { for (const { target } of es) { const w = target as HTMLElement, lim = innerHeight - w.offsetHeight - bar() - 24; if (w.offsetTop > lim) w.style.top = Math.max(8, lim) + 'px'; } });
 const front = (w: HTMLElement) => { w.style.zIndex = String(++z); };
 

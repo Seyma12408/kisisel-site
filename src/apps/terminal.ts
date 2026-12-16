@@ -1,10 +1,9 @@
-import { $, $$, root } from '../core/dom';
+import { $, $$ } from '../core/dom';
 import { apps, open, shut, ic, type Uygulama } from '../desktop/pencere';
 import { projeler } from '../data/projeler';
 import { iletisim, profil, egitim, deneyimler, sertifikalar, beceriler, dil, ilgiler, github } from '../data/ozgecmis';
 import { ask } from './sor';
 import { hizli } from './hizli';
-import { era } from '../eras/donem';
 import { setHour, sahne } from '../scene/sahne';
 import { OYUNLAR } from '../games/yukle';
 import { molaIste, kahveIste, patronCagir, durum } from '../scene/senaryo';
@@ -13,13 +12,14 @@ import { PATRON_ADI } from '../data/replikler';
 /** Terminal: komutlarla siteyi gez. Projeler ve oyunlar listeden okunur, yenisi eklenince komutlar onu da kapsar. */
 
 let yol: string[] = [];
-const istem = () => root.dataset.era === '1995' ? 'C:\\SEYMA' + (yol.length ? '\\' + yol.join('\\').toUpperCase() : '') + '>' : `seyma@ofis:${yol.length ? '~/' + yol.join('/') : '~'}$`;
+const istem = () => `seyma@ofis:${yol.length ? '~/' + yol.join('/') : '~'}$`;
 
 export const terminalApp: Uygulama = {
   n: 'Terminal',
   i: ic('<rect x="4" y="8" width="42" height="34" rx="4" fill="#10202b"/><path d="M12 18l8 7-8 7M24 33h13" fill="none" stroke="#5ff0a8" stroke-width="3.5"/>'),
   sinif: 'genis',
-  h: () => `<div id="tout" aria-live="polite">${root.dataset.era === '1995' ? 'ŞeymaDOS 6.22\nKomut listesi için: yardim' : 'Komut yazarak gez. Başlamak için: yardim\nİpucu: Tab tamamlar, yukarı ok önceki komutu getirir.'}</div><form id="tform"><label for="tin" id="tistem">${istem()}</label><input id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Komut"></form>`,
+  h: () => `<div id="tout" aria-live="polite">Komut yazarak gez. Başlamak için: yardim
+İpucu: Tab tamamlar, yukarı ok önceki komutu getirir.</div><form id="tform"><label for="tin" id="tistem">${istem()}</label><input id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Komut"></form>`,
 };
 
 /* ---------- sanal dosya sistemi ---------- */
@@ -80,7 +80,7 @@ function seymafetch() {
     `Backend: ${beceriler[1][1].slice(0, 4).join(', ')}`,
     `Projeler: ${projeler.length} · Staj: ${deneyimler.filter(d => d.rol.includes('stajyer')).length} · Sertifika: ${sertifikalar.length}`,
     `GitHub: ${github.kullanici} (${github.acikRepo} açık repo)`,
-    `Dönem: ${root.dataset.era} · Deneme: ${durum.deneme} · Kahve: ${durum.bardak} bardak`,
+    `Deneme: ${durum.deneme} · Kahve: ${durum.bardak} bardak`,
     `Bu sitede: ${dk} dk`,
   ];
   return sag.map((s, i) => (sol[i] ?? '').padEnd(15) + s).join('\n');
@@ -100,10 +100,10 @@ function gitLog() {
 const MAN: Record<string, string> = {
   ls: 'Dosyaları listeler. ls -a gizlileri de gösterir.', cd: 'Klasör değiştirir: cd projeler, cd ..', cat: 'Dosyayı gösterir: cat hakkimda.txt',
   ac: 'Pencere açar: ac projeler, ac localmind', oyna: 'Oyun açar: oyna dron', sor: 'Bana sor’a soru gönderir: sor LocalMind nedir',
-  yil: 'Dönemi değiştirir: yil 1995', saat: 'Sahnenin saatini değiştirir: saat 21', git: 'Zaman çizelgesi: git log',
+  saat: 'Sahnenin saatini değiştirir: saat 21', git: 'Zaman çizelgesi: git log',
 };
 
-const GORUNUR = ['yardim', 'ls', 'cd', 'cat', 'tree', 'pwd', 'projeler', 'ac', 'oyunlar', 'oyna', 'sor', 'git', 'seymafetch', 'iletisim', 'hizli', 'yil', 'saat', 'tarih', 'gecmis', 'man', 'temizle'];
+const GORUNUR = ['yardim', 'ls', 'cd', 'cat', 'tree', 'pwd', 'projeler', 'ac', 'oyunlar', 'oyna', 'sor', 'git', 'seymafetch', 'iletisim', 'hizli', 'saat', 'tarih', 'gecmis', 'man', 'temizle'];
 
 const komut: Record<string, (a: string, ham: string) => string> = {
   yardim: () => satir(
@@ -111,9 +111,9 @@ const komut: Record<string, (a: string, ham: string) => string> = {
     'Site:      projeler, ac <pencere|proje>, sor <soru>, iletisim, hizli',
     'Oyun:      oyunlar, oyna <kule|dron|deploy|sprint>',
     'Bilgi:     seymafetch, git log, tarih',
-    'Sahne:     yil <1995|2007|2026>, saat <0-23>',
+    'Sahne:     saat <0-23>, kahve, mola',
     'Diğer:     gecmis, man <komut>, temizle',
-    root.dataset.era === '1995' ? 'DOS:       dir, type, cls, ver' : 'Birkaç gizli komut daha var.'),
+    'Birkaç gizli komut daha var.'),
   ls: a => { const gizli = a.includes('-a'), hedef = a.replace(/-a\s*/, '').trim(), d = bul(hedef || '.'); if (!d) return `ls: ${hedef}: böyle bir yer yok`; return typeof d === 'function' ? hedef : listele(d, gizli); },
   cd: a => { if (!a || a === '~' || a === '/') { yol = []; return ''; } const d = bul(a); if (!d) return `cd: ${a}: böyle bir klasör yok`; if (typeof d === 'function') return `cd: ${a}: bu bir dosya. cat ${a} dene.`; yol = parcala(a); return ''; },
   cat: a => { if (!a) return 'cat: hangi dosya? Örnek: cat hakkimda.txt'; const d = bul(a); if (!d) return `cat: ${a}: böyle bir dosya yok`; return typeof d === 'function' ? d() : `cat: ${a}: bu bir klasör. ls ${a} dene.`; },
@@ -131,7 +131,6 @@ const komut: Record<string, (a: string, ham: string) => string> = {
   oyna: a => { const o = OYUNLAR.find(x => x[0] === a); if (!o) return 'Hangi oyun? ' + OYUNLAR.map(x => x[0]).join(', '); o[3](); return o[1] + ' açılıyor.'; },
   oyun: () => komut.oyunlar('', ''),
   hizli: () => { hizli(); return ''; },
-  yil: a => ['1995', '2007', '2026'].includes(a) ? (era(a), a + ' yılındasın.') : '1995, 2007 ya da 2026 yaz.',
   saat: a => { const n = +a; if (a === '' || !(n >= 0 && n < 24)) return '0 ile 23 arasında bir saat yaz.'; sahne.manual = true; $<HTMLInputElement>('#hour').value = String(n); setHour(n); return 'Saat ' + $('#clock').textContent + ' oldu. Pencereden dışarı bak.'; },
   git: a => a.startsWith('log') ? gitLog() : a.startsWith('status') ? `Dalda: main\nDeğişiklik: Şeyma hâlâ kod yazıyor (deneme ${durum.deneme}).` : a.startsWith('push') ? 'Push için Şeyma’nın onayı gerekir. Kuralı böyle.' : 'Desteklenenler: git log, git status',
   seymafetch: () => seymafetch(), neofetch: () => seymafetch(),
@@ -139,8 +138,7 @@ const komut: Record<string, (a: string, ham: string) => string> = {
   gecmis: () => gecmis.map((g, i) => `${String(i + 1).padStart(3)}  ${g}`).join('\n'),
   man: a => MAN[a] ?? (a ? `${a} için kılavuz yok. yardim yaz.` : 'Hangi komut? Örnek: man ls'),
   echo: (_, ham) => ham,
-  /* 1995 için DOS karşılıkları */
-  dir: a => komut.ls(a, ''), type: a => komut.cat(a, ''), ver: () => 'ŞeymaDOS 6.22 (Mersin sürümü)',
+  dir: a => komut.ls(a, ''), type: a => komut.cat(a, ''),
   /* gizli komutlar */
   sudo: () => 'Burada yönetici Şeyma. Ama istersen iletisim yaz, konuşalım.', tantuni: () => 'Mersin’e gelince haber ver.',
   whoami: () => 'Meraklı bir ziyaretçi.',
@@ -175,7 +173,7 @@ export function calis(s: string) {
   const l = $$('#tistem'); if (l) l.textContent = istem();
 }
 
-/** Tab ile tamamlama: önce komut, sonra komuta göre argüman (dosya, pencere, oyun, yıl) */
+/** Tab ile tamamlama: önce komut, sonra komuta göre argüman (dosya, pencere, oyun) */
 function tamamla(deger: string): string | null {
   const p = deger.split(' ');
   if (p.length === 1) {
@@ -191,7 +189,6 @@ function tamamla(deger: string): string | null {
     if (d && typeof d !== 'function') aday = Object.keys(d).filter(x => x.toLowerCase().startsWith(bas) && (bas.startsWith('.') || !x.startsWith('.'))).map(x => on + x + (typeof d[x] === 'function' ? '' : '/'));
   } else if (k === 'ac') aday = Object.keys(apps).filter(x => x.startsWith(son));
   else if (k === 'oyna') aday = OYUNLAR.map(x => x[0]).filter(x => x.startsWith(son));
-  else if (k === 'yil') aday = ['1995', '2007', '2026'].filter(x => x.startsWith(son));
   else if (k === 'git') aday = ['log', 'status'].filter(x => x.startsWith(son));
   else if (k === 'man') aday = Object.keys(MAN).filter(x => x.startsWith(son));
   if (aday.length === 1) { p[p.length - 1] = aday[0]; return p.join(' '); }

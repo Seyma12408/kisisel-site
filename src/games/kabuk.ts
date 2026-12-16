@@ -1,7 +1,6 @@
 /** Yeni oyunların ortak kabuğu: tam ekran, üst çubuk, Çık, Escape, ses, en iyi skor, bitiş kartı.
  *  Her oyun yalnızca kendi kurallarını yazar. */
 import './oyun.css';
-import { root } from '../core/dom';
 
 export interface Kabuk {
   el: HTMLElement; cv: HTMLCanvasElement; c: CanvasRenderingContext2D; alan: HTMLElement;
@@ -72,7 +71,7 @@ export function oyunAc(o: Oyun) {
     },
   };
   const boyut = () => {
-    const s = root.dataset.era === '1995' ? .5 : Math.min(devicePixelRatio || 1, 1.75);
+    const s = Math.min(devicePixelRatio || 1, 1.75);
     k.W = innerWidth; k.H = innerHeight; cv.width = Math.ceil(k.W * s); cv.height = Math.ceil(k.H * s); c.setTransform(s, 0, 0, s, 0, 0);
   };
   const basla = () => { el.querySelector<HTMLElement>('.oson')!.hidden = true; k.oynuyor = true; o.baslat(k); };

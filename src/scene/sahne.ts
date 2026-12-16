@@ -1,4 +1,4 @@
-import { $, root, still } from '../core/dom';
+import { $, still } from '../core/dom';
 import { yerlesim, odaCiz, type Yer, type OdaSonuc } from './oda';
 import { durum, ayar, ilerlet, seymayaTikla, patronaTikla, kahveIste } from './senaryo';
 import { PATRON_ADI } from '../data/replikler';
@@ -16,9 +16,14 @@ let son: OdaSonuc | null = null;
 /** Paylaşılan sahne durumu: saat ve elle mi ayarlandığı */
 export const sahne = { hour: 0, manual: false };
 
+/** Alttaki şeridin (saat çubuğu, telefonda simgeler de) üst kenarı */
+export function altSerit() {
+  const b = $('.bar').getBoundingClientRect().top, i = $('#icons').getBoundingClientRect().top;
+  return i > innerHeight * .5 ? Math.min(b, i) : b;
+}
+
 export function size() {
-  const e = root.dataset.era;
-  S = e === '1995' ? 1 / 4 : Math.min(devicePixelRatio || 1, 1.5);
+  S = Math.min(devicePixelRatio || 1, 1.5);
   W = innerWidth; H = innerHeight;
   cv.width = Math.ceil(W * S); cv.height = Math.ceil(H * S);
   /* başlık yazısının sağ ucu ve düğmenin altı: pencere bunlarla çakışmasın */
@@ -26,18 +31,22 @@ export function size() {
   const yazi = aralik.getBoundingClientRect(), p = $('header p').getBoundingClientRect();
   aralik.selectNodeContents($('header p'));
   const sag = Math.max(yazi.right, aralik.getBoundingClientRect().right);
-  Y = yerlesim(W, H, { sag: sag || W * .5, alt: $('#hb').getBoundingClientRect().bottom || p.bottom || H * .3 });
+  /* telefonda simgeler alttaki şeride, yan telefonda sol sütuna iner: sahne bunların arasına sığar */
+  const ik = $('#icons').getBoundingClientRect();
+  Y = yerlesim(W, H, {
+    sag: sag || W * .5, alt: $('#hb').getBoundingClientRect().bottom || p.bottom || H * .3,
+    taban: altSerit(), sol: ik.top < H * .5 ? ik.right : 0,
+  });
   ayar.mola = !!Y.perde;
 }
 
 export function draw(ms: number) {
   c.setTransform(S, 0, 0, S, 0, 0);
-  const era = root.dataset.era || '2026';
-  son = odaCiz(c, Y, durum, ms, sahne.hour, era, era === '1995' ? '"Pixelify Sans", monospace' : 'Onest, system-ui, sans-serif');
+  son = odaCiz(c, Y, durum, ms, sahne.hour, 'Onest, system-ui, sans-serif');
   balonlariYerlestir();
 }
 
-/* Konuşma balonları: canvas yerine DOM, böylece 1995'in iri pikselinde de okunur */
+/* Konuşma balonları: canvas yerine DOM, böylece yazı her ekranda keskin kalır */
 const balonEl = new Map<string, HTMLElement>();
 function balonlariYerlestir() {
   const gorulen = new Set<string>();
@@ -115,6 +124,9 @@ export function sahneBaslat(on: { dron(): void; gemi(): void; ekran(): void; dur
   size(); live(); draw(0); setInterval(live, 20000);
   /* yazı tipi inince başlığın genişliği değişir, yerleşimi yenile */
   document.fonts?.ready.then(() => { size(); draw(performance.now()); });
+  /* yazı tipi geç gelirse ya da metin satıra sığmazsa başlık büyür: o zaman da yenile */
+  let ilk = true;
+  new ResizeObserver(() => { if (ilk) { ilk = false; return; } size(); draw(performance.now()); }).observe($('header'));
   let last = 0;
   const loop = (n: number) => {
     if (!still.matches && n - last > 30 && !on.durdur()) { ilerlet(last ? (n - last) / 1000 : 0); last = n; draw(n); }

@@ -2,6 +2,7 @@ import './eras/donemler.css';
 import './styles/temel.css';
 import './desktop/masaustu.css';
 import './apps/uygulamalar.css';
+import './apps/pencereler.css';
 
 import { $ } from './core/dom';
 import { apps, open, shut, ondekiniKapat, simgeleriCiz, pencereBaslat, ic } from './desktop/pencere';

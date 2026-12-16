@@ -9,6 +9,9 @@ export const iletisim = {
 export interface Sertifika {
   ad: string;
   kurum: string;
+  yil: string;
+  /** Süre gibi ek bilgi */
+  not?: string;
   /** Rozet rengi */
   renk: string;
   /** Doğrulama bağlantısı varsa */
@@ -16,11 +19,47 @@ export interface Sertifika {
 }
 
 export const sertifikalar: Sertifika[] = [
-  { ad: 'AI Innovators Internship Program', kurum: 'Microsoft Türkiye, 2026', renk: '#2478d4' },
-  { ad: 'AI4Future İleri Seviye Programı', kurum: 'IBM ile Kodluyoruz, 2026', renk: '#7a4fd0' },
-  { ad: 'Yazılım ve Tasarım için Komut Mühendisliğine Giriş', kurum: 'Kodluyoruz, 20 saat, 2026', renk: '#c8323c' },
+  { ad: 'AI Innovators Internship Program', kurum: 'Microsoft Türkiye', yil: '2026', renk: '#2478d4' },
+  { ad: 'AI4Future İleri Seviye Programı', kurum: 'IBM ile Kodluyoruz', yil: '2026', renk: '#7a4fd0' },
+  { ad: 'Yazılım ve Tasarım için Komut Mühendisliğine Giriş', kurum: 'Kodluyoruz', yil: '2026', not: '20 saat', renk: '#c8323c' },
+];
+export const sertifikaKurum = (s: Sertifika) => [s.kurum, s.not, s.yil].filter(Boolean).join(', ');
+
+export interface Deneyim {
+  rol: string;
+  yer: string;
+  /** Kısa zaman etiketi, ör. "Yaz 2026" */
+  zaman: string;
+  aciklama: string;
+  /** Hâlâ devam ediyor mu */
+  suren?: boolean;
+}
+
+/** Yeniden eskiye */
+export const deneyimler: Deneyim[] = [
+  { rol: 'Gönüllü', yer: 'Kutvia', zaman: 'Eylül 2026’dan beri', aciklama: 'Eylül 2026’dan beri.', suren: true },
+  { rol: 'Yazılım ekibi üyesi', yer: 'Icaron TEKNOFEST takımı', zaman: 'Devam ediyor', aciklama: 'Takımca döner kanatlı bir insansız hava aracı geliştiriyoruz.', suren: true },
+  { rol: 'AI Innovators stajyeri', yer: 'Microsoft Türkiye', zaman: 'Yaz 2026', aciklama: 'LocalMind’ı geliştirdim: belge işleme, bilgi erişimi, yerel model bağlantısı ve cevap üretimi.' },
+  { rol: 'Backend stajyeri', yer: '2 Adam Yazılım', zaman: 'Temmuz ve ağustos 2026', aciklama: 'Adana Teknokent. MedixFlow ERP’de ürün, depo, lot ve stok modüllerine katkı verdim.' },
 ];
 
-export const deneyimHTML = `<div><b>Gönüllü, Kutvia</b><p>Eylül 2026’dan beri.</p></div><div><b>Yazılım ekibi üyesi, Icaron TEKNOFEST takımı</b><p>Takımca döner kanatlı bir insansız hava aracı geliştiriyoruz.</p></div><div><b>AI Innovators stajyeri, Microsoft Türkiye</b><p>Yaz 2026. LocalMind’ı geliştirdim: belge işleme, bilgi erişimi, yerel model bağlantısı ve cevap üretimi.</p></div><div><b>Backend stajyeri, 2 Adam Yazılım</b><p>Temmuz ve ağustos 2026, Adana Teknokent. MedixFlow ERP’de ürün, depo, lot ve stok modüllerine katkı verdim.</p></div>`;
+export const egitim = {
+  okul: 'Mersin Üniversitesi',
+  bolum: 'Bilgisayar Mühendisliği',
+  zaman: '2022’den beri',
+  dersler: 'Nesne yönelimli programlama, veri yapıları, algoritmalar, veritabanı sistemleri ve yapay zekâ dersleri aldım.',
+};
 
-export const beceriHTML = `<dl class="liste"><dt>Diller</dt><dd>C#, Python, Java, SQL</dd><dt>Backend</dt><dd>ASP.NET Core MVC, Web API, EF Core, SQL Server, MongoDB, MariaDB</dd><dt>Yapay zekâ</dt><dd>RAG, yerel LLM, ML.NET, AI Agents, OpenAI API</dd><dt>Ön yüz</dt><dd>HTML, CSS, JavaScript, Bootstrap, jQuery, Razor</dd><dt>İngilizce</dt><dd>Orta</dd></dl>`;
+export const beceriler: [string, string[]][] = [
+  ['Diller', ['C#', 'Python', 'Java', 'SQL']],
+  ['Backend', ['ASP.NET Core MVC', 'Web API', 'EF Core', 'SQL Server', 'MongoDB', 'MariaDB']],
+  ['Yapay zekâ', ['RAG', 'yerel LLM', 'ML.NET', 'AI Agents', 'OpenAI API']],
+  ['Ön yüz', ['HTML', 'CSS', 'JavaScript', 'Bootstrap', 'jQuery', 'Razor']],
+];
+export const dil = { ad: 'İngilizce', seviye: 'Orta' };
+export const ilgiler = ['Tenis', 'Yürüyüş', 'Bisiklet', 'Gezmek'];
+
+/** Hızlı bakış ve eski görünüm için düz HTML */
+export const deneyimHTML = deneyimler.map(d => `<div><b>${d.rol}, ${d.yer}</b><p>${d.suren && d.zaman.includes('beri') ? d.aciklama : (d.zaman === 'Devam ediyor' ? d.aciklama : d.zaman + '. ' + d.aciklama)}</p></div>`).join('');
+
+export const beceriHTML = `<dl class="liste">${beceriler.map(([k, v]) => `<dt>${k}</dt><dd>${v.join(', ')}</dd>`).join('')}<dt>${dil.ad}</dt><dd>${dil.seviye}</dd></dl>`;

@@ -7,6 +7,8 @@ export interface Uygulama {
   i?: string;
   h?: () => string;
   git?: () => void;
+  /** Pencereye eklenecek sınıf, ör. 'genis' */
+  sinif?: string;
   /** Pencere açıldıktan sonra çalışır (olay bağlamak için) */
   acildi?: (w: HTMLElement) => void;
 }
@@ -30,7 +32,7 @@ export function open(id: string, quiet?: boolean) {
   if (a.git) return a.git();
   let w = document.querySelector<HTMLElement>(`[data-w="${id}"]`);
   if (w) { front(w); w.querySelector<HTMLElement>('.x')!.focus(); return; }
-  w = document.createElement('section'); w.className = 'win'; w.dataset.w = id; w.setAttribute('aria-label', a.n);
+  w = document.createElement('section'); w.className = 'win' + (a.sinif ? ' ' + a.sinif : ''); w.dataset.w = id; w.setAttribute('aria-label', a.n);
   w.innerHTML = `<div class="tit"><h2>${a.n}</h2><button class="x" aria-label="Kapat">×</button></div><div class="in">${a.h!()}</div>`;
   $('#wins').append(w); front(w); fit.observe(w);
   const small = innerWidth <= 640, o = small ? 0 : (count++ % 5) * 28;

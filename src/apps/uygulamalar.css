@@ -38,3 +38,8 @@
 .nasil .pp{font-variant-numeric:tabular-nums;opacity:.8}
 .win[data-w=sor] #log{height:min(320px,40dvh)}
 @media(max-width:640px){.oneri{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.oneri .btn{white-space:nowrap;flex:none}.win[data-w=sor] #log{height:min(260px,34dvh)}}
+
+/* Oyunlar penceresi */
+.oyunlist{display:grid;gap:8px}
+.oyunlist .file span{font-size:15px}
+.oyunlist .file small{font-size:13px;opacity:.75}

@@ -5,7 +5,7 @@ import './apps/uygulamalar.css';
 import './apps/pencereler.css';
 
 import { $ } from './core/dom';
-import { apps, open, shut, ondekiniKapat, simgeleriCiz, pencereBaslat, ic } from './desktop/pencere';
+import { apps, open, shut, ondekiniKapat, simgeleriCiz, pencereBaslat } from './desktop/pencere';
 import { projelerApp, projePencereleri } from './apps/projeler';
 import { hakkimdaApp } from './apps/hakkimda';
 import { sertifikaApp } from './apps/sertifika';
@@ -17,6 +17,7 @@ import { hizli, hizliKapat, hizliAcik } from './apps/hizli';
 import { era, donemBaslat } from './eras/donem';
 import { sahneBaslat } from './scene/sahne';
 import { kuleyiAc } from './games/yukle';
+import { oyunlarApp, oyunuAc } from './apps/oyunlar';
 
 /* Uygulamalar: sıra, masaüstü simgelerinin sırasıdır */
 Object.assign(apps, {
@@ -24,7 +25,7 @@ Object.assign(apps, {
   ben: hakkimdaApp,
   sertifika: sertifikaApp,
   sor: sorApp,
-  oyun: { n: 'Konteyner kulesi', i: ic('<path d="M6 5h40v5H6z" fill="#f5b82e"/><path d="M26 10v8" stroke="#fff" stroke-width="3"/><path d="M11 18h30v9H11z" fill="#7a4fd0"/><path d="M8 28h30v9H8z" fill="#22a08a"/><path d="M12 38h30v9H12z" fill="#e2473f"/>'), git: kuleyiAc },
+  oyun: oyunlarApp,
   icaron: icaronApp,
   terminal: terminalApp,
   iletisim: iletisimApp,
@@ -42,6 +43,7 @@ document.addEventListener('click', e => {
   else if (b.id === 'hb') hizli();
   else if (b.id === 'hkapat') hizliKapat();
   else if (b.id === 'copy') adresiKopyala(b);
+  else if (b.dataset.oyun) oyunuAc(b.dataset.oyun);
 });
 document.addEventListener('submit', e => {
   e.preventDefault(); const f = e.target as HTMLFormElement, i = f.querySelector('input')!;
@@ -62,5 +64,5 @@ sahneBaslat({
   gemi: kuleyiAc,
   ekran: () => open('projeler'),
   /* Oyun ya da hızlı bakış açıkken sahneyi çizme */
-  durdur: () => !$('#kule').hidden || hizliAcik(),
+  durdur: () => !$('#kule').hidden || hizliAcik() || !!document.body.dataset.oyun,
 });

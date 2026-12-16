@@ -40,7 +40,7 @@ Diller: C#, Python, Java, SQL. Backend: ASP.NET Core MVC, Web API, EF Core, SQL 
 Microsoft Türkiye: AI Innovators Internship Program, 2026. IBM ile Kodluyoruz: AI4Future İleri Seviye Programı, 2026. Kodluyoruz: Yazılım ve Tasarım için Komut Mühendisliğine Giriş, 20 saat, 2026.
 
 [İletişim]
-E-posta: seymasen6301@gmail.com. LinkedIn: linkedin.com/in/seyma-sen. GitHub: github.com/Seyma12408.
+E-posta: iletisim@starseyma.com.tr. LinkedIn: linkedin.com/in/seyma-sen. GitHub: github.com/Seyma12408.
 
 [GitHub]
 GitHub kullanıcı adı Seyma12408. 2024’ten beri GitHub’da; 14 herkese açık reposu var. En çok C# (5 repo), ardından HTML, CSS, Python ve JavaScript. Son çalıştığı repolar: Nesiller Portalı, Aslan Elektrik, SenYapi, LocalMind, MedixFlow ve FlightBooking.

@@ -1,7 +1,7 @@
 /** Özgeçmiş verisi: hakkımda, hızlı bakış, terminal ve Bana sor buradan okur. */
 
 export const iletisim = {
-  eposta: 'seymasen6301@gmail.com',
+  eposta: 'iletisim@starseyma.com.tr',
   linkedin: 'https://linkedin.com/in/seyma-sen',
   github: 'https://github.com/Seyma12408/',
 };

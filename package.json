@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "build": "node scripts/bilgi-uret.mjs && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "bilgi": "node scripts/bilgi-uret.mjs"
   },
   "devDependencies": {
     "typescript": "^7.0.2",

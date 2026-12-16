@@ -6,6 +6,23 @@ export const iletisim = {
   github: 'https://github.com/Seyma12408/',
 };
 
+/** Kısa tanıtım: Bana sor ve Worker bilgisi buradan üretilir */
+export const profil = {
+  ad: 'Şeyma Şen',
+  konum: 'Mersin',
+  ozet: 'Mersin’de yaşayan bir bilgisayar mühendisliği son sınıf öğrencisi. ASP.NET Core ile backend ve yapay zekâ uygulamaları geliştiriyor.',
+  tutku: 'Bilgisayar mühendisliğini bir tutku olarak görüyor.',
+};
+
+/** GitHub özeti, Aralık 2026 itibarıyla herkese açık repolardan */
+export const github = {
+  kullanici: 'Seyma12408',
+  baslangic: '2024',
+  acikRepo: 14,
+  diller: 'En çok C# (5 repo), ardından HTML, CSS, Python ve JavaScript',
+  sonCalismalar: 'Nesiller Portalı, Aslan Elektrik, SenYapi, LocalMind, MedixFlow ve FlightBooking',
+};
+
 export interface Sertifika {
   ad: string;
   kurum: string;
@@ -33,14 +50,16 @@ export interface Deneyim {
   aciklama: string;
   /** Hâlâ devam ediyor mu */
   suren?: boolean;
+  /** Bana sor için ayrıntı */
+  detay?: string;
 }
 
 /** Yeniden eskiye */
 export const deneyimler: Deneyim[] = [
-  { rol: 'Gönüllü', yer: 'Kutvia', zaman: 'Eylül 2026’dan beri', aciklama: 'Eylül 2026’dan beri.', suren: true },
-  { rol: 'Yazılım ekibi üyesi', yer: 'Icaron TEKNOFEST takımı', zaman: 'Devam ediyor', aciklama: 'Takımca döner kanatlı bir insansız hava aracı geliştiriyoruz.', suren: true },
-  { rol: 'AI Innovators stajyeri', yer: 'Microsoft Türkiye', zaman: 'Yaz 2026', aciklama: 'LocalMind’ı geliştirdim: belge işleme, bilgi erişimi, yerel model bağlantısı ve cevap üretimi.' },
-  { rol: 'Backend stajyeri', yer: '2 Adam Yazılım', zaman: 'Temmuz ve ağustos 2026', aciklama: 'Adana Teknokent. MedixFlow ERP’de ürün, depo, lot ve stok modüllerine katkı verdim.' },
+  { rol: 'Gönüllü', yer: 'Kutvia', zaman: 'Eylül 2026’dan beri', aciklama: 'Eylül 2026’dan beri.', suren: true, detay: 'Eylül 2026’dan beri Kutvia’da gönüllü olarak çalışıyor.' },
+  { rol: 'Yazılım ekibi üyesi', yer: 'Icaron TEKNOFEST takımı', zaman: 'Devam ediyor', aciklama: 'Takımca döner kanatlı bir insansız hava aracı geliştiriyoruz.', suren: true, detay: 'TEKNOFEST’te yer alan Icaron takımının yazılım ekibinde; takım döner kanatlı bir insansız hava aracı geliştiriyor.' },
+  { rol: 'AI Innovators stajyeri', yer: 'Microsoft Türkiye', zaman: 'Yaz 2026', aciklama: 'LocalMind’ı geliştirdim: belge işleme, bilgi erişimi, yerel model bağlantısı ve cevap üretimi.', detay: 'RAG mimarisiyle, yüklenen belgeler üzerinden soru yanıtlayan LocalMind yerel asistanını geliştirdi. Belge işleme, bilgi erişimi, yerel LLM entegrasyonu ve cevap üretimini kurdu. Halüsinasyonu azaltma, veri gizliliği ve güvenilir cevap için prompt engineering yaptı.' },
+  { rol: 'Backend stajyeri', yer: '2 Adam Yazılım', zaman: 'Temmuz ve ağustos 2026', aciklama: 'Adana Teknokent. MedixFlow ERP’de ürün, depo, lot ve stok modüllerine katkı verdim.', detay: 'Adana Teknokent’te. ASP.NET Core MVC ve Entity Framework Core ile geliştirilen MedixFlow ERP projesinde ürün, kategori, depo, raf, tedarikçi, lot ve stok modüllerine katkı verdi. Katmanlı mimari, DTO, CRUD, veri doğrulama, raporlama ve Git ile çalıştı.' },
 ];
 
 export const egitim = {

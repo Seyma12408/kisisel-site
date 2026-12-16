@@ -3,7 +3,7 @@ import { BILGI } from './bilgi.js';
 const MODEL = '@cf/google/gemma-4-26b-a4b-it';
 
 // Yalnızca bu adreslerden gelen isteklere cevap verir. Domain alınca buraya ekle.
-const IZINLI = ['https://seyma12408.github.io'];
+const IZINLI = ['https://starseyma.com.tr', 'https://www.starseyma.com.tr', 'https://seyma12408.github.io'];
 const izinli = o => IZINLI.includes(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
 
 const TALIMAT = `Sen Şeyma Şen'in kişisel sitesindeki asistansın. Ziyaretçilere Şeyma'yı tanıtırsın.

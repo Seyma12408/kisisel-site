@@ -1,0 +1,67 @@
+[
+  {
+    "id": "localmind",
+    "ad": "LocalMind",
+    "ozet": "PDF belgelerini okuyup sorulara yalnızca belgeye dayanarak cevap veren asistan.",
+    "aciklama": "2026 yazında Microsoft Türkiye AI Innovators stajında geliştirdim. Belge işleme, bilgi erişimi, yerel model bağlantısı ve cevap üretimini kapsıyor. Model yerelde çalışıyor; uydurma cevapları azaltmak ve veriyi gizli tutmak için prompt engineering çalışmaları yaptım.",
+    "sorun": "",
+    "katki": "",
+    "teknolojiler": ["Python", "RAG", "yerel LLM"],
+    "ekranGoruntusu": "",
+    "kod": "https://github.com/Seyma12408/localmind",
+    "canli": "",
+    "oneCikan": true
+  },
+  {
+    "id": "flight",
+    "ad": "FlightBooking",
+    "ozet": "Uçuş arama, rezervasyon ve check-in sistemi.",
+    "aciklama": "Uçuş aranıyor, birden çok yolcuyla rezervasyon yapılıyor, PNR ile bulunup check-in tamamlanıyor. Üzerinde bir AI seyahat asistanı, talep tahmini ve fazla rezervasyon önerileri var.",
+    "sorun": "",
+    "katki": "",
+    "teknolojiler": ["ASP.NET Core MVC", "MongoDB", "ML.NET"],
+    "ekranGoruntusu": "",
+    "kod": "https://github.com/Seyma12408/FlightBooking",
+    "canli": "",
+    "oneCikan": true
+  },
+  {
+    "id": "medix",
+    "ad": "MedixFlow",
+    "ozet": "Ürün, depo, lot ve stok hareketlerini yöneten ERP.",
+    "aciklama": "2 Adam Yazılım’daki backend stajımda görev aldığım proje. Ürün, kategori, depo, raf, tedarikçi, lot ve stok modüllerine katkı verdim; DTO, veri doğrulama ve raporlama tarafında çalıştım.",
+    "sorun": "",
+    "katki": "",
+    "teknolojiler": ["ASP.NET Core MVC", "EF Core", "SQL Server"],
+    "ekranGoruntusu": "",
+    "kod": "https://github.com/Seyma12408/MedixFlow",
+    "canli": "",
+    "oneCikan": false
+  },
+  {
+    "id": "villa",
+    "ad": "Villa Yönetim Sistemi",
+    "ozet": "Admin paneli ve kimlik doğrulaması olan canlı uygulama.",
+    "aciklama": "Çok katmanlı mimariyle yazdığım, yönetim paneli bulunan web uygulaması. Yayında, tarayıcıdan açabilirsin.",
+    "sorun": "",
+    "katki": "",
+    "teknolojiler": [".NET 8", "MongoDB", "Identity"],
+    "ekranGoruntusu": "",
+    "kod": "https://github.com/Seyma12408/VillaProjesiFinal",
+    "canli": "https://villaprojesifinal.onrender.com",
+    "oneCikan": true
+  },
+  {
+    "id": "kutup",
+    "ad": "Kütüphane Yönetimi",
+    "ozet": "Kitap, yazar ve kategori yönetimi.",
+    "aciklama": "İlişkili tablolar, CRUD ve veri doğrulama üzerine kurulu yönetim uygulaması.",
+    "sorun": "",
+    "katki": "",
+    "teknolojiler": ["ASP.NET Core MVC", "EF Core", "SQL Server"],
+    "ekranGoruntusu": "",
+    "kod": "https://github.com/Seyma12408/KutuphaneYonetimSistemi",
+    "canli": "",
+    "oneCikan": false
+  }
+]

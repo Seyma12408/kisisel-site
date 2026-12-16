@@ -1,0 +1,9 @@
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#16306b;color:var(--ink);font:16px/1.55 var(--f);overflow:hidden}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+a{color:var(--act)}h2,h3,p{margin:0}
+:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+.btn{min-height:44px;padding:8px 16px;border:1px solid var(--act);border-radius:calc(var(--r)*.6);background:var(--act);color:var(--acti);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.alt{background:var(--soft);color:var(--act)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

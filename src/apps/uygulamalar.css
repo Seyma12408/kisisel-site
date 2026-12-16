@@ -1,0 +1,25 @@
+/* Bana sor */
+#log{display:grid;gap:10px;align-content:start;height:min(250px,34dvh);overflow:auto}
+#log p{padding:10px 14px;border-radius:calc(var(--r)*.8);background:var(--soft);border:1px solid var(--line);justify-self:start;max-width:88%}
+#log .me{background:var(--act);color:var(--acti);justify-self:end}
+#log small,.note{font-size:13px;display:block;opacity:.8}
+#ask{display:flex;gap:8px}#ask input{flex:1;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:calc(var(--r)*.6);background:#fff;color:#111;font-size:16px}
+.bekle{opacity:.7}
+
+/* Sertifikalar ve Hakkımda */
+.sert{display:grid;grid-template-columns:58px 1fr;gap:14px;align-items:center;background:#fffdf5;color:#2b2413;border:1px solid #d9c48a;outline:1px solid #d9c48a;outline-offset:-6px;padding:18px;border-radius:calc(var(--r)*.4)}
+.sert svg{width:58px;height:58px}.sert b{font-size:17px;line-height:1.25;display:block}
+.in h4{margin:4px 0 -6px;font-size:16px}.liste{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px}.liste dt{font-weight:700}.liste dd{margin:0}
+
+/* Terminal */
+.in:has(#tout){background:#10202b;color:#d8f3e4;font-family:ui-monospace,Consolas,monospace;font-size:15px}
+#tout{height:min(300px,40dvh);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}.kom{color:#ffd84d}
+#tform{display:flex;gap:8px;align-items:center}#tin{flex:1;min-height:44px;background:none;border:0;border-bottom:1px solid #4b6b78;color:inherit;font:inherit;font-size:16px}
+
+/* Hızlı bakış */
+#hizli{position:fixed;inset:0;z-index:15000;background:#fff;color:#14213d;overflow:auto;font-family:"Onest",system-ui,sans-serif}
+#hizli[hidden]{display:none}
+#hizli>div{max-width:860px;margin:auto;padding:28px 20px 60px;display:grid;gap:30px}
+#hizli h2{font-size:clamp(36px,7vw,60px);line-height:1;letter-spacing:-.03em}#hizli h3{font-size:24px;margin-bottom:10px}
+#hizli article{padding:14px 0;border-top:1px solid #cfd8e6}#hizli .ust{display:flex;justify-content:space-between;gap:16px;align-items:start}
+@media print{body{overflow:visible;background:#fff}body>*:not(#hizli){display:none!important}#hizli{position:static}#hizli button{display:none}}

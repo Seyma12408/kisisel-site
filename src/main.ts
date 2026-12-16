@@ -60,6 +60,7 @@ donemBaslat();
 sahneBaslat({
   dron: () => open('icaron'),
   gemi: kuleyiAc,
+  ekran: () => open('projeler'),
   /* Oyun ya da hızlı bakış açıkken sahneyi çizme */
   durdur: () => !$('#kule').hidden || hizliAcik(),
 });

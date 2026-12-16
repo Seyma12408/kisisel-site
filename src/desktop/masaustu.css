@@ -32,3 +32,14 @@ header p{font-size:clamp(17px,2vw,22px);font-weight:500;margin-top:14px;max-widt
 #clock{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;width:3.2em;text-align:end}
 #now{border:0;background:none;min-height:44px;text-decoration:underline;font-weight:500}
 @media(max-width:640px){.bar{flex-wrap:wrap}.era{width:100%}.era button{flex:1}.time{flex:1 1 130px}.time span{display:none}.win{max-height:calc(100dvh - 160px)}}
+
+/* Odadaki konuşma balonları */
+#balonlar{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.balon{position:absolute;left:0;top:0;max-width:min(260px,70vw);background:#fffdf5;color:#14213d;font-size:14px;line-height:1.35;padding:8px 12px;border-radius:14px;box-shadow:0 6px 18px #06123a40;animation:balon .2s ease-out}
+.balon b{display:block;font-size:12px;color:#1f3b70;margin-bottom:1px}
+.balon::after{content:"";position:absolute;left:var(--kuyruk,50%);bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fffdf5}
+.balon.patron{background:#e8f1fb}.balon.patron::after{border-top-color:#e8f1fb}
+@keyframes balon{from{opacity:0;scale:.9}}
+[data-era="1995"] .balon{border-radius:0;font-family:var(--f);border:2px solid #000;box-shadow:4px 4px 0 #0008}
+[data-era="2007"] .balon{border-radius:12px;border:1px solid #9dbfe0;background:linear-gradient(#fff,#e3f0fb)}
+@media(prefers-reduced-motion:reduce){.balon{animation:none}}

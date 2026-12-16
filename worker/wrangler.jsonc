@@ -1,0 +1,11 @@
+{
+  "name": "seyma-asistan",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  // Yapay zekâ modeli. Anahtar gerekmez, Cloudflare hesabına bağlıdır.
+  "ai": { "binding": "AI" },
+  // Aynı kişi dakikada en çok 8 soru sorabilir.
+  "ratelimits": [
+    { "name": "SINIR", "namespace_id": "1001", "simple": { "limit": 8, "period": 60 } }
+  ]
+}
